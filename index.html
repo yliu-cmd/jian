@@ -33,49 +33,32 @@ body{
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
 
-/* 图片/文件选择：让透明的原生 file input 覆盖在按钮上方。
-   用户实际点击的是原生控件，不依赖 label.click() 或 input.click()，
-   对安卓第三方浏览器及安装后的 PWA 更稳妥。 */
-.file-picker {
-  position: relative;
-  display: block;
-  flex: 1;
-  min-width: 110px;
-}
+/* ========= 核心修复：伪装原生 input[type=file] ========= */
+/* 清空原生 input 的默认外观，应用按钮样式 */
 .input-file-btn {
-  display: flex;
+  display: block;
   width: 100%;
-  min-height: 44px;
   padding: 12px;
-  align-items: center;
-  justify-content: center;
   border-radius: 10px;
   background: #f0f3f9;
   color: #34415a;
   text-align: center;
   font-size: 14px;
   cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
+  border: none;
+  -webkit-appearance: none; /* 清除 iOS 默认样式 */
+  appearance: none;
+  outline: none;
   transition: opacity 0.2s;
 }
-.file-picker:active .input-file-btn { opacity: .72; }
-.file-picker input[type="file"] {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: block;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  opacity: 0;
-  cursor: pointer;
-  font-size: 0;
+.input-file-btn:active {
+  opacity: 0.7;
 }
-.file-picker input[type="file"]:focus-visible + .input-file-btn {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.input-file-btn::file-selector-button {
+  display: none; /* 隐藏原生“选择文件”字样 */
+}
+.input-file-btn::-webkit-file-upload-button {
+  display: none; /* 隐藏 Safari/Chrome 的原生按钮 */
 }
 .primary-file-btn {
   background: var(--accent);
@@ -159,7 +142,7 @@ button{cursor:pointer;border:0}
 .empty{text-align:center;color:#9aa3b2;padding:28px 0;font-size:13px}
 .hint{font-size:12px;color:#8791a3;line-height:1.6}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
-.actions button,.actions .file-picker{flex:1;min-width:120px}
+.actions button,.actions .input-file-btn{flex:1;min-width:120px}
 .toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#202b3e;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:10;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 .barrow{display:flex;align-items:center;gap:9px;margin:13px 0;font-size:12px}
@@ -171,14 +154,14 @@ button{cursor:pointer;border:0}
 .theme-btn:hover{background:rgba(255,255,255,0.2)}
 .theme-preview{width:100%;height:120px;border-radius:14px;background:#eef1f6;background-size:cover;background-position:center;margin:8px 0;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-size:12px}
 .theme-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.theme-actions button,.theme-actions .file-picker{flex:1;min-width:110px}
+.theme-actions button,.theme-actions .input-file-btn{flex:1;min-width:110px}
 .opacity-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#6e798c}
 .opacity-row input[type=range]{flex:1;accent-color:var(--accent)}
 .ocr-box{border:1.5px dashed #c9d2e6;border-radius:14px;padding:12px;text-align:center;background:#fafbfc}
 .ocr-box .preview{max-height:150px;overflow:hidden;border-radius:10px;margin-bottom:8px;display:none}
 .ocr-box .preview img{width:100%;object-fit:contain;max-height:150px}
 .ocr-actions{display:flex;gap:8px;flex-wrap:wrap}
-.ocr-actions button,.ocr-actions .file-picker{flex:1;min-width:120px}
+.ocr-actions button,.ocr-actions .input-file-btn{flex:1;min-width:120px}
 .ocr-result{margin-top:10px;background:#f5f7fb;border-radius:10px;padding:10px;font-size:12px;color:#44516a;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;display:none}
 .ocr-result.show{display:block}
 .ocr-parsed{margin-top:10px;display:none}
@@ -191,7 +174,7 @@ button{cursor:pointer;border:0}
 .ocr-parsed .parsed-item .p-type.income{background:#e6f7ef;color:var(--green)}
 .ocr-parsed .parsed-item .p-del{position:absolute;top:6px;right:8px;background:none;color:#a3acba;font-size:16px;line-height:1}
 .ocr-parsed .batch-actions{display:flex;gap:8px;margin-top:6px}
-.ocr-parsed .batch-actions button,.ocr-parsed .batch-actions .file-picker{flex:1}
+.ocr-parsed .batch-actions button,.ocr-parsed .batch-actions .input-file-btn{flex:1}
 
 .stat-card{background:#f8f9fd;border:1px solid #eef1f8;border-radius:14px;padding:14px;margin-bottom:12px}
 .stat-card h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
@@ -317,10 +300,8 @@ button{cursor:pointer;border:0}
    <p class="hint">选择本地图片作为背景。标头、卡片、文字颜色均已联动。清晰模式会让标头也变通透。</p>
    <div class="theme-preview" id="themePreview">当前无自定义主题</div>
    <div class="theme-actions">
-     <div class="file-picker">
-       <input type="file" id="themeFile" accept="image/*" aria-label="选择主题图片" onchange="applyThemeFromFile(this)">
-       <span class="input-file-btn">选择主题图片</span>
-     </div>
+     <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
+     <input type="file" id="themeFile" class="input-file-btn" accept="image/*" value="选择图片" onchange="applyThemeFromFile(this)">
      <button class="secondary" onclick="removeTheme()">移除主题</button>
    </div>
    <div class="opacity-row">
@@ -352,10 +333,8 @@ button{cursor:pointer;border:0}
    <div class="ocr-box">
      <div class="preview" id="ocrPreview"></div>
      <div class="ocr-actions">
-       <div class="file-picker">
-         <input type="file" id="ocrFile" accept="image/*" aria-label="选择图片进行识别" onchange="ocrFromFile(this)">
-         <span class="input-file-btn">选择图片识别</span>
-       </div>
+       <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
+       <input type="file" id="ocrFile" class="input-file-btn" accept="image/*" value="选择图片识别" onchange="ocrFromFile(this)">
        <button class="secondary" onclick="ocrUseLast()" id="ocrUseLastBtn" disabled>使用上次识别</button>
      </div>
      <div class="ocr-result" id="ocrResult"></div>
@@ -376,10 +355,8 @@ button{cursor:pointer;border:0}
      <button class="secondary" onclick="exportCSV()">导出 CSV 表格</button>
    </div>
    <div class="field" style="margin-top:10px;">
-     <div class="file-picker">
-       <input type="file" id="restoreFile" accept=".json,application/json" aria-label="选择备份并恢复" onchange="restoreData()">
-       <span class="input-file-btn primary-file-btn">选择备份并恢复</span>
-     </div>
+     <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
+     <input type="file" id="restoreFile" class="input-file-btn primary-file-btn" accept=".json,application/json" value="选择备份并恢复" onchange="restoreData()">
    </div>
  </div>
  <div class="card">
@@ -901,36 +878,21 @@ function openThemePicker(){
 }
 
 function applyThemeFromFile(input){
-  const f = input && input.files && input.files[0];
+  const f = input.files[0];
   if (!f) return;
-  // 立即清空控件值，保留 File 对象，允许下次重复选择同一张图片
-  input.value = '';
-  const isImage = (f.type && f.type.toLowerCase().startsWith('image/')) ||
-    /\\.(png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(f.name || '');
-  if (!isImage) { toast('请选择图片文件'); return; }
-  if (f.size > 3 * 1024 * 1024) { toast('图片过大，请选择 3MB 以内的图片'); return; }
-
+  if (!f.type.startsWith('image/')) { toast('请选择图片文件'); return; }
+  if (f.size > 3 * 1024 * 1024) { toast('图片过大（建议 <3MB）'); return; }
   const reader = new FileReader();
   reader.onload = () => {
-    try {
-      const t = getTheme();
-      t.image = reader.result;
-      t.overlay = t.overlay ?? 0.85;
-      saveTheme(t);
-      applyTheme();
-      toast('主题已应用');
-    } catch(e) {
-      console.error('主题图片保存失败:', e);
-      toast('图片保存失败，可能是浏览器本地存储空间不足');
-    }
+    const t = getTheme();
+    t.image = reader.result;
+    t.overlay = t.overlay ?? 0.85;
+    saveTheme(t);
+    applyTheme();
+    toast('主题已应用');
   };
-  reader.onerror = () => toast('图片读取失败，请重新选择');
-  try {
-    reader.readAsDataURL(f);
-  } catch(e) {
-    console.error(e);
-    toast('无法读取这张图片，请换一张试试');
-  }
+  reader.readAsDataURL(f);
+  input.value = '';
 }
 
 function setOverlay(v){
@@ -988,14 +950,9 @@ async function getOcrWorker(){
 }
 
 function ocrFromFile(input){
-  const f = input && input.files && input.files[0];
+  const f = input.files[0];
   if (!f) return;
-  input.value = '';
-  const isImage = (f.type && f.type.toLowerCase().startsWith('image/')) ||
-    /\\.(png|jpe?g|gif|webp|bmp|heic|heif)$/i.test(f.name || '');
-  if (!isImage) { toast('请选择图片文件'); return; }
-  if (f.size > 15 * 1024 * 1024) { toast('图片过大，请选择 15MB 以内的图片'); return; }
-
+  if (!f.type.startsWith('image/')) { toast('请选择图片文件'); return; }
   const reader = new FileReader();
   reader.onload = async () => {
     const imageData = reader.result;
@@ -1009,40 +966,29 @@ function ocrFromFile(input){
     document.getElementById('ocrParsed').classList.remove('show');
     document.getElementById('ocrParsed').innerHTML = '';
 
+    const worker = await getOcrWorker();
+    if (!worker) {
+      resEl.textContent = 'OCR 引擎加载失败，请检查网络或确认 tesseract-assets 文件是否已正确上传。';
+      return;
+    }
     try {
-      const worker = await getOcrWorker();
-      if (!worker) {
-        resEl.textContent = 'OCR 引擎加载失败，请检查网络或确认 tesseract-assets 文件是否已正确上传。';
-        return;
-      }
-      const result = await worker.recognize(imageData);
-      const recognizedText = result && result.data ? result.data.text : '';
-      lastOcrText = recognizedText || '';
-      resEl.textContent = '识别结果：\\n' + (lastOcrText.trim() || '（未识别到文字）');
+      const { data: { text } } = await worker.recognize(imageData);
+      lastOcrText = text || '';
+      resEl.textContent = '识别结果：\n' + (lastOcrText.trim() || '（未识别到文字）');
       lastParsedList = parseReceiptTextMulti(lastOcrText);
       if (lastParsedList.length > 0) {
         document.getElementById('ocrUseLastBtn').disabled = false;
-        resEl.textContent += `\\n\\n识别到 ${lastParsedList.length} 条记录，可点击“使用上次识别”批量确认。`;
+        resEl.textContent += `\n\n识别到 ${lastParsedList.length} 条记录，可点击“使用上次识别”批量确认。`;
         renderParsedPreview(lastParsedList);
       } else {
-        resEl.textContent += '\\n\\n未自动解析出记录，请手动填写。';
+        resEl.textContent += '\n\n未自动解析出记录，请手动填写。';
       }
     } catch(e) {
-      console.error('OCR 识别失败:', e);
-      resEl.textContent = '识别失败：' + (e && e.message ? e.message : '未知错误');
+      resEl.textContent = '识别失败：' + e.message;
     }
+    input.value = '';
   };
-  reader.onerror = () => {
-    document.getElementById('ocrResult').classList.add('show');
-    document.getElementById('ocrResult').textContent = '图片读取失败，请重新选择';
-    toast('图片读取失败，请重新选择');
-  };
-  try {
-    reader.readAsDataURL(f);
-  } catch(e) {
-    console.error(e);
-    toast('无法读取这张图片，请换一张试试');
-  }
+  reader.readAsDataURL(f);
 }
 
 function cleanOcrLine(line) {
