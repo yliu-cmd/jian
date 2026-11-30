@@ -1339,35 +1339,88 @@ let lastOcrText = '';
 let lastParsedList = [];
 let pendingOcrList = [];
 
+// OCR 资源采用多镜像加载：手机端不再强制依赖项目目录中的 tesseract-assets。
+// 优先使用国内 npm 镜像，失败后再尝试其他 CDN。
+async function loadScriptFromList(urls){
+  for (const url of urls) {
+    try {
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.async = true;
+        s.onload = resolve;
+        s.onerror = () => { s.remove(); reject(new Error('脚本加载失败：' + url)); };
+        document.head.appendChild(s);
+      });
+      if (window.Tesseract) return true;
+    } catch(e) {
+      console.warn('OCR CDN 尝试失败：', url, e);
+    }
+  }
+  return !!window.Tesseract;
+}
+
 async function ensureTesseract(){
   if (window.Tesseract) return true;
-  return new Promise((resolve) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-    s.onload = () => resolve(true);
-    s.onerror = () => resolve(false);
-    document.head.appendChild(s);
-  });
+  // cdnjs 提供了 5.1.1 的正式发布文件；再按顺序尝试其他镜像。
+  return await loadScriptFromList([
+    'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js',
+    'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js',
+    'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
+    'https://npm.elemecdn.com/tesseract.js@5.1.1/dist/tesseract.min.js'
+  ]);
 }
 
 async function getOcrWorker(){
   if (ocrWorker) return ocrWorker;
   if (ocrLoading) return null;
   ocrLoading = true;
-  const ok = await ensureTesseract();
-  if (!ok) { ocrLoading = false; return null; }
   try {
-    ocrWorker = await Tesseract.createWorker('chi_sim', 1, {
-      workerPath: './tesseract-assets/worker.min.js',
-      corePath: './tesseract-assets/',
-      langPath: './tesseract-assets/',
-    });
-    ocrLoading = false;
-    return ocrWorker;
+    const ok = await ensureTesseract();
+    if (!ok) throw new Error('Tesseract.js 主程序无法从可用 CDN 加载');
+
+    // Worker 文件单独做多镜像重试。之前只指定 elemecdn，Worker 无法加载时便直接失败。
+    // corePath 指向官方 npm 包的 v5.1.1 目录，语言包继续使用官方 tessdata 镜像。
+    const workerSources = [
+      'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/worker.min.js',
+      'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js',
+      'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+      'https://npm.elemecdn.com/tesseract.js@5.1.1/dist/worker.min.js'
+    ];
+    const errors = [];
+    for (const workerPath of workerSources) {
+      try {
+        ocrWorker = await Tesseract.createWorker('chi_sim', 1, {
+          workerPath,
+          corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/',
+          langPath: 'https://tessdata.projectnaptha.com/4.0.0/',
+          gzip: true,
+          logger: m => {
+            if (m && m.status) {
+              const el = document.getElementById('ocrResult');
+              if (el && m.status === 'recognizing text') {
+                el.textContent = '正在识别图片… ' + Math.round((m.progress || 0) * 100) + '%';
+              }
+            }
+          }
+        });
+        return ocrWorker;
+      } catch (workerError) {
+        errors.push(workerPath + '：' + (workerError && workerError.message ? workerError.message : String(workerError)));
+        console.warn('OCR Worker 镜像加载失败，尝试下一个：', workerPath, workerError);
+        if (ocrWorker && ocrWorker.terminate) {
+          try { await ocrWorker.terminate(); } catch (_) {}
+        }
+        ocrWorker = null;
+      }
+    }
+    throw new Error('所有 OCR Worker 镜像均加载失败。' + errors.join('；'));
   } catch(e) {
     console.error('OCR Worker 初始化失败:', e);
-    ocrLoading = false;
+    window.__jianzhangOcrError = e && e.message ? e.message : String(e);
     return null;
+  } finally {
+    ocrLoading = false;
   }
 }
   
@@ -1390,7 +1443,7 @@ function ocrFromFile(input){
 
     const worker = await getOcrWorker();
     if (!worker) {
-      resEl.textContent = 'OCR 引擎加载失败，请检查网络或确认 tesseract-assets 文件是否已正确上传。';
+      resEl.textContent = 'OCR 引擎加载失败：' + (window.__jianzhangOcrError || '当前网络无法访问识别资源。请切换网络后重试。');
       return;
     }
     try {
