@@ -2,16 +2,25 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<title>简账 · 全局主题联动</title>
+<title>简账 · 本地记账</title>
+
+<!-- ================= PWA 配置开始 ================= -->
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="简账">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- ================= PWA 配置结束 ================= -->
+
 <style>
 :root{
   --bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#8791a3;--line:#edf0f5;
   --accent:#315efb;--green:#159b72;--red:#e05b62;--nav:#fff;
   --theme-image:none;--theme-overlay:0.85;--card-alpha:1;
   
-  /* 新增：标头动态变量 */
+  /* 标头动态变量 */
   --top-bg:#101827;
   --top-text:#ffffff;
   --top-label:#aab5c6;
@@ -26,6 +35,8 @@ body{
   background-image:var(--theme-image);
   background-size:cover;background-position:center;background-attachment:fixed;
   transition:background-image .35s ease;
+  /* 适配 iOS 底部安全区 */
+  padding-bottom: env(safe-area-inset-bottom);
 }
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
@@ -35,10 +46,11 @@ button{cursor:pointer;border:0}
   background:var(--theme-overlay-rgba, rgba(244,246,250,var(--theme-overlay)));
   z-index:-1;pointer-events:none;transition:background .3s;
 }
+/* 标头增加安全距离，防止被刘海遮挡 */
 .top{
   background:var(--top-bg);
   color:var(--top-text);
-  padding:24px 20px 26px;
+  padding: calc(24px + env(safe-area-inset-top)) 20px 26px;
   border-radius:0 0 25px 25px;
   position:relative;overflow:hidden;
   transition:background .3s, color .3s;
@@ -394,14 +406,14 @@ button{cursor:pointer;border:0}
 
 <script>
 /* =========================================================
-   简账 · 主题全联动（标头动态变色）
+   简账 · 本地化 OCR + PWA 全屏 + 主题联动
    ========================================================= */
 
 /* ---------- 存储 key ---------- */
-const KEY = 'jianzhang_multi_v6';
-const CUSTOM_KEY = 'jianzhang_custom_cats_v6';
-const THEME_KEY = 'jianzhang_theme_v3';
-const OCR_KEY = 'jianzhang_last_ocr_v5';
+const KEY = 'jianzhang_multi_v7';
+const CUSTOM_KEY = 'jianzhang_custom_cats_v7';
+const THEME_KEY = 'jianzhang_theme_v4';
+const OCR_KEY = 'jianzhang_last_ocr_v6';
 
 /* ---------- 默认分类树 ---------- */
 const defaultExpenseTree = {
@@ -711,7 +723,6 @@ function getTheme(){
 }
 function saveTheme(t){ localStorage.setItem(THEME_KEY, JSON.stringify(t)); }
 
-/* 颜色工具 */
 function hexToRgb(hex){
   const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return m ? { r: parseInt(m[1],16), g: parseInt(m[2],16), b: parseInt(m[3],16) } : null;
@@ -719,7 +730,7 @@ function hexToRgb(hex){
 function rgbToHex(r,g,b){
   return '#' + [r,g,b].map(x => Math.min(255,Math.max(0,x)).toString(16).padStart(2,'0')).join('');
 }
-function mixColor(c1, c2, weight){ // weight 0~1 (c2占比)
+function mixColor(c1, c2, weight){
   const a = hexToRgb(c1), b = hexToRgb(c2);
   if (!a || !b) return c1;
   return rgbToHex(
@@ -741,34 +752,26 @@ function getLuminance(hex){
 function applyTheme(){
   const t = getTheme();
   
-  // 1. 壁纸
   if (t.image) document.documentElement.style.setProperty('--theme-image', `url(${t.image})`);
   else document.documentElement.style.setProperty('--theme-image', 'none');
   
-  // 2. 覆盖层透明度
   document.documentElement.style.setProperty('--theme-overlay', t.overlay ?? 0.85);
-  
-  // 3. 背景模式 (清晰模式下卡片半透明)
   document.documentElement.style.setProperty('--card-alpha', t.bgMode === 'clear' ? 0.55 : 1);
   
-  // 4. 主色与背景色
   const accent = t.accent || '#315efb';
   const bg = t.bg || '#f4f6fa';
   document.documentElement.style.setProperty('--accent', accent);
   document.documentElement.style.setProperty('--bg', bg);
   
-  // 5. 标头联动计算
-  // 标头底色：用主题色与黑色深度混合，如果是清晰模式则加透明度
-  const topBgSolid = mixColor(accent, '#0f172a', 0.6); // 深色
+  // 标头联动计算
+  const topBgSolid = mixColor(accent, '#0f172a', 0.6);
   const isClear = t.bgMode === 'clear';
   const topBg = isClear ? hexToRgba(topBgSolid, 0.6) : topBgSolid;
   
-  // 计算标头文字颜色 (判断亮度)
   const lum = getLuminance(topBgSolid);
   const topText = lum > 0.6 ? '#172033' : '#ffffff';
   const topLabel = lum > 0.6 ? '#5a6478' : 'rgba(255,255,255,0.7)';
   
-  // 数据卡片底色：比标头稍微亮一点
   const statBgSolid = mixColor(accent, '#1e293b', 0.5);
   const statBg = isClear ? hexToRgba(statBgSolid, 0.5) : statBgSolid;
   const statText = getLuminance(statBgSolid) > 0.6 ? '#172033' : '#ffffff';
@@ -779,13 +782,12 @@ function applyTheme(){
   document.documentElement.style.setProperty('--stat-bg', statBg);
   document.documentElement.style.setProperty('--stat-text', statText);
   
-  // 6. 覆盖层颜色同步背景色
+  // 覆盖层颜色同步背景色
   const c = hexToRgb(bg);
   if (c) {
     document.documentElement.style.setProperty('--theme-overlay-rgba', `rgba(${c.r},${c.g},${c.b},${t.overlay ?? 0.85})`);
   }
   
-  // 7. meta theme-color 同步
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', topBgSolid);
   
@@ -923,7 +925,7 @@ function removeTheme(){
 }
 
 /* =========================================================
-   二、智能识图记账
+   二、智能识图记账（本地化 OCR）
    ========================================================= */
 let ocrWorker = null;
 let ocrLoading = false;
@@ -931,6 +933,7 @@ let lastOcrText = '';
 let lastParsedList = [];
 let pendingOcrList = [];
 
+/* 加载 Tesseract 脚本 */
 async function ensureTesseract(){
   if (window.Tesseract) return true;
   return new Promise((resolve) => {
@@ -949,10 +952,16 @@ async function getOcrWorker(){
   const ok = await ensureTesseract();
   if (!ok) { ocrLoading = false; return null; }
   try {
-    ocrWorker = await Tesseract.createWorker('chi_sim+eng');
+    // 【重点修改】将核心文件、语言包指向你 GitHub 仓库中的相对路径
+    ocrWorker = await Tesseract.createWorker('chi_sim+eng', 1, {
+      workerPath: './tesseract-assets/worker.min.js',
+      corePath: './tesseract-assets/',
+      langPath: './tesseract-assets/',
+    });
     ocrLoading = false;
     return ocrWorker;
   } catch(e) {
+    console.error('OCR Worker 初始化失败:', e);
     ocrLoading = false;
     return null;
   }
@@ -977,7 +986,7 @@ function ocrFromFile(input){
 
     const worker = await getOcrWorker();
     if (!worker) {
-      resEl.textContent = 'OCR 引擎加载失败，请检查网络后重试。';
+      resEl.textContent = 'OCR 引擎加载失败，请检查网络或确认 tesseract-assets 文件是否已正确上传。';
       return;
     }
     try {
@@ -1410,7 +1419,7 @@ function saveBudget(){
 
 /* ---------- 导出 / 恢复 / 清空 ---------- */
 function exportData(){
-  download('简账备份-'+today()+'.json', JSON.stringify({version:7, exportedAt:new Date().toISOString(), ...data, customCats, theme:getTheme()}, null, 2), 'application/json');
+  download('简账备份-'+today()+'.json', JSON.stringify({version:8, exportedAt:new Date().toISOString(), ...data, customCats, theme:getTheme()}, null, 2), 'application/json');
 }
 function exportCSV(){
   const rows = [['日期','类型','分类路径','金额','备注'], ...data.entries.map(x=>[x.date,x.type,x.category,x.amount,x.note])];
