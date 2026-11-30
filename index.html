@@ -20,14 +20,12 @@
   --top-bg:#101827;--top-text:#ffffff;--top-label:#aab5c6;
   --stat-bg:#202c40;--stat-text:#ffffff;
 }
-/* 深色模式变量 */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg:#0f1420; --card:#1a2233; --ink:#e8edf5; --muted:#8b96a8; --line:#2a3548;
     --nav:#1a2233;
   }
 }
-
 *{box-sizing:border-box}
 body{
   margin:0;color:var(--ink);
@@ -41,7 +39,13 @@ body{
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
 
-/* 轻量动画 */
+/* 文字阴影，保证壁纸优先模式下可读 */
+body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
+.stat-card, .stat-card h4, .stat-card .value,
+.cat, .cat span, .btn-clear, .filter-row input, .filter-row select {
+  text-shadow: 0 1px 3px rgba(0,0,0,0.35);
+}
+
 @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
 @keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
 @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
@@ -51,7 +55,6 @@ button{cursor:pointer;border:0}
 .toast { animation: slideUp .25s ease-out; }
 .modal-content { animation: slideUp .3s cubic-bezier(0.2, 0.9, 0.3, 1); }
 
-/* 文件选择 */
 .input-file-btn {
   display: block; width: 100%; min-height: 48px;
   padding: 0; border: 0; border-radius: 10px;
@@ -221,13 +224,29 @@ button{cursor:pointer;border:0}
 .mode-row button{flex:1;min-width:110px}
 .mode-row button.active{background:var(--accent);color:#fff}
 
-/* ===== 新增：搜索与筛选条 ===== */
-.filter-bar {
-  display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+/* ===== 壁纸优先模式 ===== */
+.wallpaper-priority {
+  --theme-overlay: 0.15 !important;
+  --card-alpha: 0.05 !important;
 }
-.filter-row {
-  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+.wallpaper-priority .card {
+  background: rgba(255,255,255,0.08) !important;
+  backdrop-filter: blur(2px);
 }
+.wallpaper-priority .stat-card {
+  background: rgba(255,255,255,0.08) !important;
+}
+.wallpaper-priority .stat-mini {
+  background: rgba(255,255,255,0.06) !important;
+}
+.wallpaper-priority .cat-tree .cat-item,
+.wallpaper-priority .cat-tree .sub-item {
+  background: rgba(255,255,255,0.06) !important;
+}
+
+/* 搜索条 */
+.filter-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.filter-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .filter-row input, .filter-row select {
   border: 1px solid var(--line); background: var(--card); color: var(--ink);
   padding: 8px 10px; border-radius: 8px; font-size: 12px; outline: none;
@@ -240,45 +259,23 @@ button{cursor:pointer;border:0}
   font-size: 12px; cursor: pointer;
 }
 
-/* ===== 新增：计算器键盘 ===== */
-.calc-box {
-  display: none; background: #f8f9fd; border: 1px solid var(--line);
-  border-radius: 12px; padding: 10px; margin-top: 8px;
-}
+/* 计算器 */
+.calc-box { display: none; background: #f8f9fd; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-top: 8px; }
 .calc-box.show { display: block; }
-.calc-display {
-  background: #fff; border: 1px solid var(--line); border-radius: 8px;
-  padding: 10px; font-size: 20px; font-weight: 700; text-align: right;
-  margin-bottom: 8px; min-height: 44px; word-break: break-all;
-}
-.calc-keys {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-}
-.calc-keys button {
-  background: #fff; border: 1px solid var(--line); border-radius: 8px;
-  padding: 10px; font-size: 16px; font-weight: 500; cursor: pointer;
-}
+.calc-display { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 20px; font-weight: 700; text-align: right; margin-bottom: 8px; min-height: 44px; word-break: break-all; }
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.calc-keys button { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 16px; font-weight: 500; cursor: pointer; }
 .calc-keys button:active { background: #e8ecf5; }
 .calc-keys .op { background: #eef2ff; color: var(--accent); }
 .calc-keys .eq { background: var(--accent); color: #fff; }
 .calc-keys .fn { background: #f0f3f9; color: #34415a; font-size: 13px; }
 
-/* ===== 新增：快捷日期 ===== */
-.quick-dates {
-  display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;
-}
-.quick-dates button {
-  background: #f0f3f9; color: #34415a; padding: 6px 12px; border-radius: 8px;
-  font-size: 12px; cursor: pointer;
-}
+.quick-dates { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.quick-dates button { background: #f0f3f9; color: #34415a; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
 .quick-dates button:active { background: #e0e6f0; }
 
-/* ===== 新增：周期账单列表 ===== */
 .recurring-list { margin-top: 10px; }
-.recurring-item {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px;
-}
+.recurring-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .recurring-item:last-child { border-bottom: 0; }
 .recurring-item .ri-main { flex: 1; }
 .recurring-item .ri-main b { font-size: 14px; }
@@ -323,7 +320,6 @@ button{cursor:pointer;border:0}
 </section>
 <section id="records" class="screen">
  <div class="row" style="margin:4px 0 13px"><div class="title">账单明细</div><span class="muted" id="recordCount"></span></div>
- <!-- 搜索与筛选条 -->
  <div class="filter-bar">
    <div class="filter-row">
      <input type="text" id="searchKeyword" placeholder="搜索备注或分类…" oninput="renderRecords()">
@@ -377,6 +373,38 @@ button{cursor:pointer;border:0}
  <div class="title" style="margin:4px 0 13px">预算·数据·主题</div>
 
  <div class="card">
+   <b>🖼 图片主题与背景模式</b>
+   <p class="hint">选择本地图片作为背景。新增「壁纸优先」模式，让原图尽可能清晰可见。</p>
+   <div class="theme-preview" id="themePreview">当前无自定义主题</div>
+   <div class="theme-actions">
+     <input type="file" id="themeFile" class="input-file-btn" accept="image/*" value="选择图片" onchange="applyThemeFromFile(this)">
+     <button class="secondary" onclick="removeTheme()">移除主题</button>
+   </div>
+   <div class="opacity-row">
+     <span>覆盖层</span>
+     <input type="range" id="overlayRange" min="0.00" max="0.95" step="0.01" value="0.85" oninput="setOverlay(this.value)">
+     <span id="overlayVal">85%</span>
+   </div>
+   <div class="field" style="margin-top:12px">
+     <label>背景模式</label>
+     <div class="mode-row">
+       <button id="modeDefault" class="secondary" onclick="setBgMode('default')">柔和模式</button>
+       <button id="modeClear" class="secondary" onclick="setBgMode('clear')">清晰模式</button>
+       <button id="modeWallpaper" class="secondary" onclick="setBgMode('wallpaper')">壁纸优先</button>
+     </div>
+     <div class="hint" style="margin-top:4px">壁纸优先：覆盖层极低、卡片几乎透明，文字带阴影，原图最清晰。</div>
+   </div>
+   <div class="field">
+     <label>主题色（按钮/标头/强调）</label>
+     <div class="color-pick" id="accentSwatches"></div>
+   </div>
+   <div class="field">
+     <label>页面背景色</label>
+     <div class="color-pick" id="bgSwatches"></div>
+   </div>
+ </div>
+
+ <div class="card">
    <b>🔄 周期性账单</b>
    <p class="hint">设置每月固定收支（如房租、工资、会员）。到期日自动生成账单。</p>
    <div class="field">
@@ -407,37 +435,6 @@ button{cursor:pointer;border:0}
    <b>⚡ 自定义快捷按钮</b>
    <p class="hint">选择首页快捷记账栏显示的常用分类（最多 4 个）。</p>
    <div id="quickSettings" style="margin-top:8px;"></div>
- </div>
-
- <div class="card">
-   <b>🖼 图片主题与背景模式</b>
-   <p class="hint">选择本地图片作为背景。标头、卡片、文字颜色均已联动。清晰模式会让标头也变通透。</p>
-   <div class="theme-preview" id="themePreview">当前无自定义主题</div>
-   <div class="theme-actions">
-     <input type="file" id="themeFile" class="input-file-btn" accept="image/*" value="选择图片" onchange="applyThemeFromFile(this)">
-     <button class="secondary" onclick="removeTheme()">移除主题</button>
-   </div>
-   <div class="opacity-row">
-     <span>覆盖层</span>
-     <input type="range" id="overlayRange" min="0.40" max="0.95" step="0.01" value="0.85" oninput="setOverlay(this.value)">
-     <span id="overlayVal">85%</span>
-   </div>
-   <div class="field" style="margin-top:12px">
-     <label>背景模式</label>
-     <div class="mode-row">
-       <button id="modeDefault" class="secondary" onclick="setBgMode('default')">柔和模式</button>
-       <button id="modeClear" class="secondary" onclick="setBgMode('clear')">清晰模式</button>
-     </div>
-     <div class="hint" style="margin-top:4px">清晰模式：标头与卡片半透明，壁纸更明显；柔和模式：标头与卡片不透明，文字更清晰。</div>
-   </div>
-   <div class="field">
-     <label>主题色（按钮/标头/强调）</label>
-     <div class="color-pick" id="accentSwatches"></div>
-   </div>
-   <div class="field">
-     <label>页面背景色</label>
-     <div class="color-pick" id="bgSwatches"></div>
-   </div>
  </div>
 
  <div class="card">
@@ -555,7 +552,7 @@ button{cursor:pointer;border:0}
 
 <script>
 /* =========================================================
-   简账 · 增强版（周期账单、搜索、Excel、快捷按钮、计算器、深色模式）
+   简账 · 增强版（周期账单、搜索、Excel、快捷按钮、计算器、深色模式、壁纸优先）
    ========================================================= */
 
 const KEY = 'jianzhang_multi_v8';
@@ -969,7 +966,7 @@ function applyTheme(){
   else document.documentElement.style.setProperty('--theme-image', 'none');
   
   document.documentElement.style.setProperty('--theme-overlay', t.overlay ?? 0.85);
-  document.documentElement.style.setProperty('--card-alpha', t.bgMode === 'clear' ? 0.55 : 1);
+  document.documentElement.style.setProperty('--card-alpha', t.bgMode === 'clear' ? 0.55 : (t.bgMode === 'wallpaper' ? 0.08 : 1));
   
   const accent = t.accent || '#315efb';
   const bg = t.bg || '#f4f6fa';
@@ -977,15 +974,15 @@ function applyTheme(){
   document.documentElement.style.setProperty('--bg', bg);
   
   const topBgSolid = mixColor(accent, '#0f172a', 0.6);
-  const isClear = t.bgMode === 'clear';
-  const topBg = isClear ? hexToRgba(topBgSolid, 0.6) : topBgSolid;
+  const isClear = t.bgMode === 'clear' || t.bgMode === 'wallpaper';
+  const topBg = isClear ? hexToRgba(topBgSolid, 0.5) : topBgSolid;
   
   const lum = getLuminance(topBgSolid);
   const topText = lum > 0.6 ? '#172033' : '#ffffff';
   const topLabel = lum > 0.6 ? '#5a6478' : 'rgba(255,255,255,0.7)';
   
   const statBgSolid = mixColor(accent, '#1e293b', 0.5);
-  const statBg = isClear ? hexToRgba(statBgSolid, 0.5) : statBgSolid;
+  const statBg = isClear ? hexToRgba(statBgSolid, 0.4) : statBgSolid;
   const statText = getLuminance(statBgSolid) > 0.6 ? '#172033' : '#ffffff';
   
   document.documentElement.style.setProperty('--top-bg', topBg);
@@ -996,11 +993,15 @@ function applyTheme(){
   
   const c = hexToRgb(bg);
   if (c) {
-    document.documentElement.style.setProperty('--theme-overlay-rgba', `rgba(${c.r},${c.g},${c.b},${t.overlay ?? 0.85})`);
+    const ov = t.bgMode === 'wallpaper' ? 0.15 : (t.overlay ?? 0.85);
+    document.documentElement.style.setProperty('--theme-overlay-rgba', `rgba(${c.r},${c.g},${c.b},${ov})`);
   }
   
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', topBgSolid);
+  
+  // 切换壁纸优先模式的类
+  document.body.classList.toggle('wallpaper-priority', t.bgMode === 'wallpaper');
   
   refreshThemePreview();
   renderColorSwatches();
@@ -1042,9 +1043,11 @@ function refreshThemePreview(){
   
   const modeDefault = document.getElementById('modeDefault');
   const modeClear = document.getElementById('modeClear');
-  if (modeDefault && modeClear) {
+  const modeWallpaper = document.getElementById('modeWallpaper');
+  if (modeDefault && modeClear && modeWallpaper) {
     modeDefault.classList.toggle('active', (t.bgMode || 'default') === 'default');
     modeClear.classList.toggle('active', t.bgMode === 'clear');
+    modeWallpaper.classList.toggle('active', t.bgMode === 'wallpaper');
   }
   renderColorSwatches();
 }
@@ -1092,7 +1095,7 @@ function setBgMode(mode){
   t.bgMode = mode;
   saveTheme(t);
   applyTheme();
-  toast(mode === 'clear' ? '已切换到清晰模式' : '已切换到柔和模式');
+  toast(mode === 'clear' ? '已切换到清晰模式' : (mode === 'wallpaper' ? '已切换到壁纸优先模式' : '已切换到柔和模式'));
 }
 
 function openThemePicker(){
@@ -1103,7 +1106,7 @@ function applyThemeFromFile(input){
   const f = input.files[0];
   if (!f) return;
   if (!f.type.startsWith('image/')) { toast('请选择图片文件'); return; }
-  if (f.size > 3 * 1024 * 1024) { toast('图片过大（建议 <3MB）'); return; }
+  if (f.size > 5 * 1024 * 1024) { toast('图片过大（建议 <5MB）'); return; }
   const reader = new FileReader();
   reader.onload = () => {
     const t = getTheme();
@@ -1133,7 +1136,7 @@ function removeTheme(){
   toast('主题已移除');
 }
 
-/* ===== 新增：周期账单 ===== */
+/* ===== 周期账单 ===== */
 function renderRecCatSelect() {
   const typeSel = document.getElementById('recType').value;
   const tree = getTree(typeSel);
@@ -1197,7 +1200,6 @@ function removeRecurring(id) {
   saveRecurring();
 }
 
-/* 在每次渲染时检查是否需要自动生成周期账单 */
 function checkRecurring() {
   const now = new Date();
   const y = now.getFullYear();
@@ -1226,7 +1228,7 @@ function checkRecurring() {
   persist();
 }
 
-/* ===== 新增：快捷按钮设置 ===== */
+/* ===== 快捷按钮设置 ===== */
 function renderQuickSettings() {
   const el = document.getElementById('quickSettings');
   if (!el) return;
@@ -1276,7 +1278,7 @@ function removeQuickItem(i) {
   renderQuickSettings();
 }
 
-/* ===== 新增：计算器 ===== */
+/* ===== 计算器 ===== */
 let calcMode = false;
 let calcExpression = '';
 
@@ -1325,7 +1327,7 @@ function calcDone() {
   }
 }
 
-/* ===== 新增：快捷日期 ===== */
+/* ===== 快捷日期 ===== */
 function setDateOffset(offset) {
   const d = new Date();
   d.setDate(d.getDate() + offset);
@@ -1356,10 +1358,11 @@ async function getOcrWorker(){
   const ok = await ensureTesseract();
   if (!ok) { ocrLoading = false; return null; }
   try {
+    // 完全走官方 CDN 和镜像，同时加载中英文
     ocrWorker = await Tesseract.createWorker('chi_sim+eng', 1, {
-      workerPath: './tesseract-assets/worker.min.js',
-      corePath: './tesseract-assets/',
-      langPath: './tesseract-assets/',
+      workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
+      corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/',
+      langPath: 'https://tessdata.projectnaptha.com/4.0.0_best_int/',
     });
     ocrLoading = false;
     return ocrWorker;
@@ -1890,12 +1893,11 @@ document.getElementById('month').value = monthNow();
 document.getElementById('month').addEventListener('change', render);
 injectOverlayStyle();
 applyTheme();
-checkRecurring();   // 检查并自动生成周期账单
+checkRecurring();
 render();
 if (!selectedPath) selectedPath = '餐饮/午餐';
 setType('支出');
 
-// 初始化设置页面内容
 renderRecCatSelect();
 renderRecurringList();
 renderQuickSettings();
