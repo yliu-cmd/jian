@@ -1364,6 +1364,7 @@ async function ensureTesseract(){
   if (window.Tesseract) return true;
   // cdnjs 提供了 5.1.1 的正式发布文件；再按顺序尝试其他镜像。
   return await loadScriptFromList([
+    'https://registry.npmmirror.com/tesseract.js/5.1.1/files/dist/tesseract.min.js',
     'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js',
     'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js',
     'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
@@ -1379,42 +1380,57 @@ async function getOcrWorker(){
     const ok = await ensureTesseract();
     if (!ok) throw new Error('Tesseract.js 主程序无法从可用 CDN 加载');
 
-    // Worker 文件单独做多镜像重试。之前只指定 elemecdn，Worker 无法加载时便直接失败。
-    // corePath 指向官方 npm 包的 v5.1.1 目录，语言包继续使用官方 tessdata 镜像。
+    // Worker、WASM 核心和中文语言包分别设置镜像源。
+    // 关键修复：之前 Worker 虽然来自备用 CDN，但它加载的 WASM 核心仍固定走 jsDelivr，
+    // 因此所有 Worker 最终都在 importScripts 阶段失败。
     const workerSources = [
+      'https://registry.npmmirror.com/tesseract.js/5.1.1/files/dist/worker.min.js',
       'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/worker.min.js',
       'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js',
       'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
       'https://npm.elemecdn.com/tesseract.js@5.1.1/dist/worker.min.js'
     ];
+    const coreSources = [
+      'https://registry.npmmirror.com/tesseract.js-core/5.0.0/files/',
+      'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/',
+      'https://unpkg.com/tesseract.js-core@5.0.0/'
+    ];
+    const languageSources = [
+      'https://registry.npmmirror.com/@tesseract.js-data/chi_sim/4.0.0/files/',
+      'https://tessdata.projectnaptha.com/4.0.0/'
+    ];
     const errors = [];
     for (const workerPath of workerSources) {
-      try {
-        ocrWorker = await Tesseract.createWorker('chi_sim', 1, {
-          workerPath,
-          corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/',
-          langPath: 'https://tessdata.projectnaptha.com/4.0.0/',
-          gzip: true,
-          logger: m => {
-            if (m && m.status) {
-              const el = document.getElementById('ocrResult');
-              if (el && m.status === 'recognizing text') {
-                el.textContent = '正在识别图片… ' + Math.round((m.progress || 0) * 100) + '%';
+      for (const corePath of coreSources) {
+        for (const langPath of languageSources) {
+          try {
+            ocrWorker = await Tesseract.createWorker('chi_sim', 1, {
+              workerPath,
+              corePath,
+              langPath,
+              gzip: true,
+              logger: m => {
+                if (m && m.status) {
+                  const el = document.getElementById('ocrResult');
+                  if (el && m.status === 'recognizing text') {
+                    el.textContent = '正在识别图片… ' + Math.round((m.progress || 0) * 100) + '%';
+                  }
+                }
               }
+            });
+            return ocrWorker;
+          } catch (workerError) {
+            errors.push('Worker=' + workerPath + '；Core=' + corePath + '；语言包=' + langPath + '：' + (workerError && workerError.message ? workerError.message : String(workerError)));
+            console.warn('OCR 资源组合加载失败，尝试下一组：', workerPath, corePath, langPath, workerError);
+            if (ocrWorker && ocrWorker.terminate) {
+              try { await ocrWorker.terminate(); } catch (_) {}
             }
+            ocrWorker = null;
           }
-        });
-        return ocrWorker;
-      } catch (workerError) {
-        errors.push(workerPath + '：' + (workerError && workerError.message ? workerError.message : String(workerError)));
-        console.warn('OCR Worker 镜像加载失败，尝试下一个：', workerPath, workerError);
-        if (ocrWorker && ocrWorker.terminate) {
-          try { await ocrWorker.terminate(); } catch (_) {}
         }
-        ocrWorker = null;
       }
     }
-    throw new Error('所有 OCR Worker 镜像均加载失败。' + errors.join('；'));
+    throw new Error('所有 OCR 资源组合均加载失败。' + errors.slice(-6).join('；'));
   } catch(e) {
     console.error('OCR Worker 初始化失败:', e);
     window.__jianzhangOcrError = e && e.message ? e.message : String(e);
