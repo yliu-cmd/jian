@@ -39,13 +39,25 @@ body{
 }
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
+/* label 模拟按钮的样式 */
+label.button-label{
+  display:flex;align-items:center;justify-content:center;
+  padding:10px 13px;border-radius:10px;cursor:pointer;
+  font-size:14px;
+}
+label.primary-label{
+  background:var(--accent);color:#fff;padding:13px 16px;border-radius:12px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+}
+label.secondary-label{
+  background:#f0f3f9;color:#34415a;
+}
 .app{max-width:520px;margin:auto;min-height:100dvh;padding-bottom:88px;position:relative}
 .app::before{
   content:"";position:fixed;inset:0;
   background:var(--theme-overlay-rgba, rgba(244,246,250,var(--theme-overlay)));
   z-index:-1;pointer-events:none;transition:background .3s;
 }
-/* 标头增加安全距离 */
 .top{
   background:var(--top-bg);
   color:var(--top-text);
@@ -124,7 +136,7 @@ button{cursor:pointer;border:0}
 .empty{text-align:center;color:#9aa3b2;padding:28px 0;font-size:13px}
 .hint{font-size:12px;color:#8791a3;line-height:1.6}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
-.actions button{flex:1;min-width:120px}
+.actions button,.actions label{flex:1;min-width:120px}
 .toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#202b3e;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:10;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 .barrow{display:flex;align-items:center;gap:9px;margin:13px 0;font-size:12px}
@@ -137,14 +149,14 @@ button{cursor:pointer;border:0}
 .theme-btn:hover{background:rgba(255,255,255,0.2)}
 .theme-preview{width:100%;height:120px;border-radius:14px;background:#eef1f6;background-size:cover;background-position:center;margin:8px 0;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-size:12px}
 .theme-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.theme-actions button{flex:1;min-width:110px}
+.theme-actions button,.theme-actions label{flex:1;min-width:110px}
 .opacity-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#6e798c}
 .opacity-row input[type=range]{flex:1;accent-color:var(--accent)}
 .ocr-box{border:1.5px dashed #c9d2e6;border-radius:14px;padding:12px;text-align:center;background:#fafbfc}
 .ocr-box .preview{max-height:150px;overflow:hidden;border-radius:10px;margin-bottom:8px;display:none}
 .ocr-box .preview img{width:100%;object-fit:contain;max-height:150px}
 .ocr-actions{display:flex;gap:8px;flex-wrap:wrap}
-.ocr-actions button{flex:1;min-width:120px}
+.ocr-actions button,.ocr-actions label{flex:1;min-width:120px}
 .ocr-result{margin-top:10px;background:#f5f7fb;border-radius:10px;padding:10px;font-size:12px;color:#44516a;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;display:none}
 .ocr-result.show{display:block}
 .ocr-parsed{margin-top:10px;display:none}
@@ -157,7 +169,7 @@ button{cursor:pointer;border:0}
 .ocr-parsed .parsed-item .p-type.income{background:#e6f7ef;color:var(--green)}
 .ocr-parsed .parsed-item .p-del{position:absolute;top:6px;right:8px;background:none;color:#a3acba;font-size:16px;line-height:1}
 .ocr-parsed .batch-actions{display:flex;gap:8px;margin-top:6px}
-.ocr-parsed .batch-actions button{flex:1}
+.ocr-parsed .batch-actions button,.ocr-parsed .batch-actions label{flex:1}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid #ffffff88;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:4px}
 @keyframes spin{to{transform:rotate(360deg)}}
 .settings-section{margin-top:4px}
@@ -299,10 +311,13 @@ button{cursor:pointer;border:0}
    <p class="hint">选择本地图片作为背景。标头、卡片、文字颜色均已联动。清晰模式会让标头也变通透。</p>
    <div class="theme-preview" id="themePreview">当前无自定义主题</div>
    <div class="theme-actions">
-     <button class="secondary" onclick="document.getElementById('themeFile').click()">选择图片</button>
+     <!-- 修复：使用 label 触发文件选择 -->
+     <label class="secondary button-label" style="min-width:110px;">
+       选择图片
+       <input type="file" id="themeFile" accept="image/*" class="hidden" onchange="applyThemeFromFile(this)">
+     </label>
      <button class="secondary" onclick="removeTheme()">移除主题</button>
    </div>
-   <input type="file" id="themeFile" accept="image/*" class="hidden" onchange="applyThemeFromFile(this)">
    <div class="opacity-row">
      <span>覆盖层</span>
      <input type="range" id="overlayRange" min="0.40" max="0.95" step="0.01" value="0.85" oninput="setOverlay(this.value)">
@@ -331,9 +346,12 @@ button{cursor:pointer;border:0}
    <p class="hint">上传小票、账单或支付截图，自动识别<strong>多条</strong>记录、自动匹配<strong>类型/分类/日期</strong>。识别结果可在弹窗中手动修改。图片不上传，本地识别。</p>
    <div class="ocr-box">
      <div class="preview" id="ocrPreview"></div>
-     <input type="file" id="ocrFile" accept="image/*" class="hidden" onchange="ocrFromFile(this)">
      <div class="ocr-actions">
-       <button class="secondary" onclick="document.getElementById('ocrFile').click()">选择图片识别</button>
+       <!-- 修复：使用 label 触发文件选择 -->
+       <label class="secondary button-label" style="min-width:120px;">
+         选择图片识别
+         <input type="file" id="ocrFile" accept="image/*" class="hidden" onchange="ocrFromFile(this)">
+       </label>
        <button class="secondary" onclick="ocrUseLast()" id="ocrUseLastBtn" disabled>使用上次识别</button>
      </div>
      <div class="ocr-result" id="ocrResult"></div>
@@ -353,8 +371,13 @@ button{cursor:pointer;border:0}
      <button class="secondary" onclick="exportData()">导出备份 JSON</button>
      <button class="secondary" onclick="exportCSV()">导出 CSV 表格</button>
    </div>
-   <div class="field"><label>从备份恢复（会覆盖当前账单）</label><input type="file" id="restoreFile" accept=".json,application/json"></div>
-   <button class="secondary" style="width:100%" onclick="restoreData()">选择备份并恢复</button>
+   <div class="field" style="margin-top:10px;">
+     <!-- 修复：使用 label 直接触发恢复 -->
+     <label class="secondary button-label" style="width:100%;padding:12px;">
+       选择备份并恢复
+       <input type="file" id="restoreFile" accept=".json,application/json" class="hidden" onchange="restoreData()">
+     </label>
+   </div>
  </div>
  <div class="card">
    <b>隐私说明</b>
@@ -886,7 +909,7 @@ function setBgMode(mode){
 
 function openThemePicker(){
   show('settings');
-  document.getElementById('themeFile').click();
+  // 这里不需要再触发 click 了，因为已经是 label 包裹，用户直接点 label 即可
 }
 
 function applyThemeFromFile(input){
@@ -951,7 +974,7 @@ async function getOcrWorker(){
   const ok = await ensureTesseract();
   if (!ok) { ocrLoading = false; return null; }
   try {
-    // 【核心修改】chinese (chi_sim) + english (eng)，混合加载
+    // 核心修改：chinese (chi_sim) + english (eng)，混合加载
     ocrWorker = await Tesseract.createWorker('chi_sim+eng', 1, {
       workerPath: './tesseract-assets/worker.min.js',
       corePath: './tesseract-assets/',
@@ -1434,7 +1457,7 @@ function download(name, content, mime){
 }
 function restoreData(){
   const f = document.getElementById('restoreFile').files[0];
-  if (!f) { toast('请先选择 JSON 备份文件'); return; }
+  if (!f) return;
   const r = new FileReader();
   r.onload = () => {
     try {
