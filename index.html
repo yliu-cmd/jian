@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#101827">
 <title>简账 · 本地记账</title>
 
-<!-- PWA 配置 -->
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -34,30 +33,32 @@ body{
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
 
-/* 核心修复：文件上传按钮的样式，不用 label 包，直接使用 input[type=file] 覆盖 */
-.file-btn {
-  position: relative;
-  overflow: hidden;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 13px;
+/* ========= 核心修复：伪装原生 input[type=file] ========= */
+/* 清空原生 input 的默认外观，应用按钮样式 */
+.input-file-btn {
+  display: block;
+  width: 100%;
+  padding: 12px;
   border-radius: 10px;
   background: #f0f3f9;
   color: #34415a;
+  text-align: center;
   font-size: 14px;
   cursor: pointer;
-  width: 100%;
-  text-align: center;
-  border: 0;
+  border: none;
+  -webkit-appearance: none; /* 清除 iOS 默认样式 */
+  appearance: none;
+  outline: none;
+  transition: opacity 0.2s;
 }
-.file-btn input[type=file] {
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  opacity: 0; /* 透明但依然可点击 */
-  cursor: pointer;
-  font-size: 100px; /* 确保点击区域覆盖 */
+.input-file-btn:active {
+  opacity: 0.7;
+}
+.input-file-btn::file-selector-button {
+  display: none; /* 隐藏原生“选择文件”字样 */
+}
+.input-file-btn::-webkit-file-upload-button {
+  display: none; /* 隐藏 Safari/Chrome 的原生按钮 */
 }
 .primary-file-btn {
   background: var(--accent);
@@ -123,7 +124,7 @@ button{cursor:pointer;border:0}
 .screen.active{display:block}
 .field{margin:13px 0}
 .field label{display:block;color:#6e798c;font-size:12px;margin-bottom:7px}
-.field input,.field select{width:100%;border:1px solid #e7eaf0;background:#fafbfc;padding:12px;border-radius:11px;outline:none;color:var(--ink)}
+.field input[type=text],.field input[type=number],.field input[type=date],.field select{width:100%;border:1px solid #e7eaf0;background:#fafbfc;padding:12px;border-radius:11px;outline:none;color:var(--ink)}
 .primary{background:var(--accent);color:#fff;padding:13px 16px;border-radius:12px;font-weight:600;width:100%}
 .secondary{background:#f0f3f9;color:#34415a;padding:10px 13px;border-radius:10px}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -141,7 +142,7 @@ button{cursor:pointer;border:0}
 .empty{text-align:center;color:#9aa3b2;padding:28px 0;font-size:13px}
 .hint{font-size:12px;color:#8791a3;line-height:1.6}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
-.actions button,.actions label{flex:1;min-width:120px}
+.actions button,.actions .input-file-btn{flex:1;min-width:120px}
 .toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#202b3e;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:10;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
 .toast.show{opacity:1}
 .barrow{display:flex;align-items:center;gap:9px;margin:13px 0;font-size:12px}
@@ -153,14 +154,14 @@ button{cursor:pointer;border:0}
 .theme-btn:hover{background:rgba(255,255,255,0.2)}
 .theme-preview{width:100%;height:120px;border-radius:14px;background:#eef1f6;background-size:cover;background-position:center;margin:8px 0;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-size:12px}
 .theme-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.theme-actions button,.theme-actions label{flex:1;min-width:110px}
+.theme-actions button,.theme-actions .input-file-btn{flex:1;min-width:110px}
 .opacity-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#6e798c}
 .opacity-row input[type=range]{flex:1;accent-color:var(--accent)}
 .ocr-box{border:1.5px dashed #c9d2e6;border-radius:14px;padding:12px;text-align:center;background:#fafbfc}
 .ocr-box .preview{max-height:150px;overflow:hidden;border-radius:10px;margin-bottom:8px;display:none}
 .ocr-box .preview img{width:100%;object-fit:contain;max-height:150px}
 .ocr-actions{display:flex;gap:8px;flex-wrap:wrap}
-.ocr-actions button,.ocr-actions label{flex:1;min-width:120px}
+.ocr-actions button,.ocr-actions .input-file-btn{flex:1;min-width:120px}
 .ocr-result{margin-top:10px;background:#f5f7fb;border-radius:10px;padding:10px;font-size:12px;color:#44516a;white-space:pre-wrap;word-break:break-all;max-height:180px;overflow:auto;display:none}
 .ocr-result.show{display:block}
 .ocr-parsed{margin-top:10px;display:none}
@@ -173,7 +174,7 @@ button{cursor:pointer;border:0}
 .ocr-parsed .parsed-item .p-type.income{background:#e6f7ef;color:var(--green)}
 .ocr-parsed .parsed-item .p-del{position:absolute;top:6px;right:8px;background:none;color:#a3acba;font-size:16px;line-height:1}
 .ocr-parsed .batch-actions{display:flex;gap:8px;margin-top:6px}
-.ocr-parsed .batch-actions button,.ocr-parsed .batch-actions label{flex:1}
+.ocr-parsed .batch-actions button,.ocr-parsed .batch-actions .input-file-btn{flex:1}
 
 .stat-card{background:#f8f9fd;border:1px solid #eef1f8;border-radius:14px;padding:14px;margin-bottom:12px}
 .stat-card h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
@@ -299,11 +300,8 @@ button{cursor:pointer;border:0}
    <p class="hint">选择本地图片作为背景。标头、卡片、文字颜色均已联动。清晰模式会让标头也变通透。</p>
    <div class="theme-preview" id="themePreview">当前无自定义主题</div>
    <div class="theme-actions">
-     <!-- 核心修复：使用真正的 input file 覆盖 -->
-     <div class="file-btn">
-       选择图片
-       <input type="file" id="themeFile" accept="image/*" onchange="applyThemeFromFile(this)">
-     </div>
+     <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
+     <input type="file" id="themeFile" class="input-file-btn" accept="image/*" value="选择图片" onchange="applyThemeFromFile(this)">
      <button class="secondary" onclick="removeTheme()">移除主题</button>
    </div>
    <div class="opacity-row">
@@ -335,11 +333,8 @@ button{cursor:pointer;border:0}
    <div class="ocr-box">
      <div class="preview" id="ocrPreview"></div>
      <div class="ocr-actions">
-       <!-- 核心修复：使用真正的 input file 覆盖 -->
-       <div class="file-btn" style="flex:1;">
-         选择图片识别
-         <input type="file" id="ocrFile" accept="image/*" onchange="ocrFromFile(this)">
-       </div>
+       <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
+       <input type="file" id="ocrFile" class="input-file-btn" accept="image/*" value="选择图片识别" onchange="ocrFromFile(this)">
        <button class="secondary" onclick="ocrUseLast()" id="ocrUseLastBtn" disabled>使用上次识别</button>
      </div>
      <div class="ocr-result" id="ocrResult"></div>
@@ -360,11 +355,8 @@ button{cursor:pointer;border:0}
      <button class="secondary" onclick="exportCSV()">导出 CSV 表格</button>
    </div>
    <div class="field" style="margin-top:10px;">
-     <!-- 核心修复：使用真正的 input file 覆盖 -->
-     <div class="file-btn primary-file-btn">
-       选择备份并恢复
-       <input type="file" id="restoreFile" accept=".json,application/json" onchange="restoreData()">
-     </div>
+     <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
+     <input type="file" id="restoreFile" class="input-file-btn primary-file-btn" accept=".json,application/json" value="选择备份并恢复" onchange="restoreData()">
    </div>
  </div>
  <div class="card">
