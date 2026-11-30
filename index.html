@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<title>简账 · 本地记账</title>
+<title>简账 · 增强版</title>
 
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,6 +20,14 @@
   --top-bg:#101827;--top-text:#ffffff;--top-label:#aab5c6;
   --stat-bg:#202c40;--stat-text:#ffffff;
 }
+/* 深色模式变量 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:#0f1420; --card:#1a2233; --ink:#e8edf5; --muted:#8b96a8; --line:#2a3548;
+    --nav:#1a2233;
+  }
+}
+
 *{box-sizing:border-box}
 body{
   margin:0;color:var(--ink);
@@ -27,64 +35,47 @@ body{
   background-color:var(--bg);
   background-image:var(--theme-image);
   background-size:cover;background-position:center;background-attachment:fixed;
-  transition:background-image .35s ease;
+  transition:background-image .35s ease, background-color .3s, color .3s;
   padding-bottom: env(safe-area-inset-bottom);
 }
 button,input,select{font:inherit}
 button{cursor:pointer;border:0}
 
-/* 文件选择：使用浏览器原生可见控件，避免透明覆盖层在手机 PWA 中无法响应 */
+/* 轻量动画 */
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+@keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+@keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.card, .stat-card { animation: fadeIn .25s ease-out; }
+.cat.selected { animation: scaleIn .2s ease-out; }
+.entry { animation: fadeIn .2s ease-out; }
+.toast { animation: slideUp .25s ease-out; }
+.modal-content { animation: slideUp .3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+
+/* 文件选择 */
 .input-file-btn {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: #f0f3f9;
-  color: transparent;
-  text-align: center;
-  font-size: 0;
-  cursor: pointer;
-  -webkit-appearance: auto;
-  appearance: auto;
-  outline: none;
-  transition: opacity 0.2s;
+  display: block; width: 100%; min-height: 48px;
+  padding: 0; border: 0; border-radius: 10px;
+  background: #f0f3f9; color: transparent;
+  text-align: center; font-size: 0; cursor: pointer;
+  -webkit-appearance: auto; appearance: auto;
+  outline: none; transition: opacity 0.2s;
 }
 .input-file-btn:active { opacity: 0.7; }
 .input-file-btn::file-selector-button {
-  display: inline-block;
-  width: 100%;
-  min-height: 48px;
-  margin: 0;
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: #f0f3f9;
-  color: #34415a;
+  display: inline-block; width: 100%; min-height: 48px;
+  margin: 0; padding: 12px 16px; border: 0; border-radius: 10px;
+  background: #f0f3f9; color: #34415a;
   font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
   cursor: pointer;
 }
 .input-file-btn::-webkit-file-upload-button {
-  display: inline-block;
-  width: 100%;
-  min-height: 48px;
-  margin: 0;
-  padding: 12px 16px;
-  border: 0;
-  border-radius: 10px;
-  background: #f0f3f9;
-  color: #34415a;
+  display: inline-block; width: 100%; min-height: 48px;
+  margin: 0; padding: 12px 16px; border: 0; border-radius: 10px;
+  background: #f0f3f9; color: #34415a;
   font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
   cursor: pointer;
 }
-.primary-file-btn {
-  background: var(--accent);
-  color: #fff;
-  font-weight: 600;
-  padding: 13px 16px;
-  border-radius: 12px;
-}
+.primary-file-btn { background: var(--accent); color: #fff; font-weight: 600; padding: 13px 16px; border-radius: 12px; }
 
 .app{max-width:520px;margin:auto;min-height:100dvh;padding-bottom:88px;position:relative}
 .app::before{
@@ -93,14 +84,11 @@ button{cursor:pointer;border:0}
   z-index:-1;pointer-events:none;transition:background .3s;
 }
 .top{
-  background:var(--top-bg);
-  color:var(--top-text);
+  background:var(--top-bg); color:var(--top-text);
   padding: calc(24px + env(safe-area-inset-top)) 20px 26px;
-  border-radius:0 0 25px 25px;
-  position:relative;overflow:hidden;
+  border-radius:0 0 25px 25px; position:relative;overflow:hidden;
   transition:background .3s, color .3s;
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
 }
 .topline{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand{font-size:19px;font-weight:700;letter-spacing:1px}
@@ -118,7 +106,8 @@ button{cursor:pointer;border:0}
 .budgetbar{height:8px;background:#eef1f6;border-radius:10px;margin:13px 0 8px;overflow:hidden}
 .budgetbar i{display:block;height:100%;background:var(--accent);border-radius:10px;width:0}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
-.q{background:#f5f7fb;border-radius:13px;padding:12px 4px;text-align:center;color:#44516a;font-size:12px}
+.q{background:#f5f7fb;border-radius:13px;padding:12px 4px;text-align:center;color:#44516a;font-size:12px;cursor:pointer;transition:background .2s, transform .15s}
+.q:active{transform:scale(0.96);background:#e8ecf5}
 .q span{display:block;font-size:21px;margin-bottom:5px}
 .tabs{display:flex;gap:8px;background:#f2f4f8;padding:4px;border-radius:11px}
 .tabs button{flex:1;padding:8px;background:transparent;border-radius:8px;color:#788397}
@@ -137,7 +126,8 @@ button{cursor:pointer;border:0}
 .nav button{background:none;color:#8b95a6;font-size:11px;padding:3px 18px}
 .nav button span{display:block;font-size:20px;margin-bottom:3px}
 .nav button.active{color:var(--accent)}
-.fab{position:fixed;bottom:76px;right:max(22px,calc((100vw - 480px)/2));width:56px;height:56px;border-radius:19px;background:var(--accent);color:#fff;font-size:28px;box-shadow:0 8px 20px #315efb55;z-index:4}
+.fab{position:fixed;bottom:76px;right:max(22px,calc((100vw - 480px)/2));width:56px;height:56px;border-radius:19px;background:var(--accent);color:#fff;font-size:28px;box-shadow:0 8px 20px #315efb55;z-index:4;transition:transform .15s}
+.fab:active{transform:scale(0.92)}
 .screen{display:none}
 .screen.active{display:block}
 .field{margin:13px 0}
@@ -146,7 +136,7 @@ button{cursor:pointer;border:0}
 .primary{background:var(--accent);color:#fff;padding:13px 16px;border-radius:12px;font-weight:600;width:100%}
 .secondary{background:#f0f3f9;color:#34415a;padding:10px 13px;border-radius:10px}
 .cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cat{background:#f5f7fb;padding:11px 3px;border-radius:12px;text-align:center;font-size:12px;color:#4c5870;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat{background:#f5f7fb;padding:11px 3px;border-radius:12px;text-align:center;font-size:12px;color:#4c5870;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .cat.selected{outline:2px solid var(--accent);background:#eef2ff}
 .cat span{display:block;font-size:21px;margin-bottom:4px}
 .subpanel{grid-column:1/-1;margin-top:4px;background:#f8f9fd;border:1px solid #e9edf6;border-radius:15px;padding:13px 12px}
@@ -230,13 +220,78 @@ button{cursor:pointer;border:0}
 .mode-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
 .mode-row button{flex:1;min-width:110px}
 .mode-row button.active{background:var(--accent);color:#fff}
+
+/* ===== 新增：搜索与筛选条 ===== */
+.filter-bar {
+  display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+}
+.filter-row {
+  display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+}
+.filter-row input, .filter-row select {
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  padding: 8px 10px; border-radius: 8px; font-size: 12px; outline: none;
+}
+.filter-row input[type=text] { flex: 1; min-width: 100px; }
+.filter-row input[type=number] { width: 80px; }
+.filter-row input[type=date] { width: 130px; }
+.filter-row .btn-clear {
+  background: #f0f3f9; color: #34415a; padding: 8px 12px; border-radius: 8px;
+  font-size: 12px; cursor: pointer;
+}
+
+/* ===== 新增：计算器键盘 ===== */
+.calc-box {
+  display: none; background: #f8f9fd; border: 1px solid var(--line);
+  border-radius: 12px; padding: 10px; margin-top: 8px;
+}
+.calc-box.show { display: block; }
+.calc-display {
+  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px; font-size: 20px; font-weight: 700; text-align: right;
+  margin-bottom: 8px; min-height: 44px; word-break: break-all;
+}
+.calc-keys {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+}
+.calc-keys button {
+  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px; font-size: 16px; font-weight: 500; cursor: pointer;
+}
+.calc-keys button:active { background: #e8ecf5; }
+.calc-keys .op { background: #eef2ff; color: var(--accent); }
+.calc-keys .eq { background: var(--accent); color: #fff; }
+.calc-keys .fn { background: #f0f3f9; color: #34415a; font-size: 13px; }
+
+/* ===== 新增：快捷日期 ===== */
+.quick-dates {
+  display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap;
+}
+.quick-dates button {
+  background: #f0f3f9; color: #34415a; padding: 6px 12px; border-radius: 8px;
+  font-size: 12px; cursor: pointer;
+}
+.quick-dates button:active { background: #e0e6f0; }
+
+/* ===== 新增：周期账单列表 ===== */
+.recurring-list { margin-top: 10px; }
+.recurring-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.recurring-item:last-child { border-bottom: 0; }
+.recurring-item .ri-main { flex: 1; }
+.recurring-item .ri-main b { font-size: 14px; }
+.recurring-item .ri-main small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.recurring-item .ri-amount { font-weight: 700; margin-right: 10px; }
+.recurring-item .ri-del { background: none; color: #a3acba; font-size: 18px; cursor: pointer; padding: 4px; }
 </style>
 </head>
 <body>
 <div class="app">
 <section class="top">
  <div class="topline">
-   <div class="brand">简账 <span style="font-size:11px;color:var(--top-label);font-weight:400">· 主题联动版</span></div>
+   <div class="brand">简账 <span style="font-size:11px;color:var(--top-label);font-weight:400">· 增强版</span></div>
    <div class="top-actions">
      <button class="theme-btn" onclick="openThemePicker()">🖼 主题</button>
      <input id="month" class="monthpick" type="month">
@@ -259,12 +314,7 @@ button{cursor:pointer;border:0}
  </div>
  <div class="card">
    <div class="title">快捷记账</div>
-   <div class="quick">
-     <div class="q" onclick="openAdd('支出','餐饮/午餐')"><span>🍜</span>午餐</div>
-     <div class="q" onclick="openAdd('支出','购物')"><span>🛍️</span>购物</div>
-     <div class="q" onclick="openAdd('支出','交通')"><span>🚇</span>交通</div>
-     <div class="q" onclick="openAdd('收入','工资')"><span>💼</span>工资</div>
-   </div>
+   <div class="quick" id="quickGrid"></div>
  </div>
  <div class="card">
    <div class="row"><div class="title">最近账单</div><button class="muted" style="background:none" onclick="show('records')">全部 ›</button></div>
@@ -273,6 +323,19 @@ button{cursor:pointer;border:0}
 </section>
 <section id="records" class="screen">
  <div class="row" style="margin:4px 0 13px"><div class="title">账单明细</div><span class="muted" id="recordCount"></span></div>
+ <!-- 搜索与筛选条 -->
+ <div class="filter-bar">
+   <div class="filter-row">
+     <input type="text" id="searchKeyword" placeholder="搜索备注或分类…" oninput="renderRecords()">
+   </div>
+   <div class="filter-row">
+     <input type="number" id="searchMin" placeholder="最小金额" oninput="renderRecords()">
+     <input type="number" id="searchMax" placeholder="最大金额" oninput="renderRecords()">
+     <input type="date" id="searchStartDate" onchange="renderRecords()">
+     <input type="date" id="searchEndDate" onchange="renderRecords()">
+     <button class="btn-clear" onclick="clearFilters()">清空</button>
+   </div>
+ </div>
  <div class="card">
    <div class="tabs">
      <button class="active" onclick="filterRecords('全部',this)">全部</button>
@@ -314,11 +377,43 @@ button{cursor:pointer;border:0}
  <div class="title" style="margin:4px 0 13px">预算·数据·主题</div>
 
  <div class="card">
+   <b>🔄 周期性账单</b>
+   <p class="hint">设置每月固定收支（如房租、工资、会员）。到期日自动生成账单。</p>
+   <div class="field">
+     <label>金额（元）</label>
+     <input id="recAmount" type="number" min="0" step="0.01" placeholder="例如 2000">
+   </div>
+   <div class="field">
+     <label>类型与分类</label>
+     <select id="recType" onchange="renderRecCatSelect()">
+       <option value="支出">支出</option>
+       <option value="收入">收入</option>
+     </select>
+     <div id="recCatContainer" style="margin-top:6px;"></div>
+   </div>
+   <div class="field">
+     <label>备注</label>
+     <input id="recNote" type="text" placeholder="例如：房租">
+   </div>
+   <div class="field">
+     <label>每月几号</label>
+     <input id="recDay" type="number" min="1" max="28" value="1">
+   </div>
+   <button class="primary" onclick="addRecurring()">添加周期账单</button>
+   <div id="recurringList" class="recurring-list"></div>
+ </div>
+
+ <div class="card">
+   <b>⚡ 自定义快捷按钮</b>
+   <p class="hint">选择首页快捷记账栏显示的常用分类（最多 4 个）。</p>
+   <div id="quickSettings" style="margin-top:8px;"></div>
+ </div>
+
+ <div class="card">
    <b>🖼 图片主题与背景模式</b>
    <p class="hint">选择本地图片作为背景。标头、卡片、文字颜色均已联动。清晰模式会让标头也变通透。</p>
    <div class="theme-preview" id="themePreview">当前无自定义主题</div>
    <div class="theme-actions">
-     <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
      <input type="file" id="themeFile" class="input-file-btn" accept="image/*" value="选择图片" onchange="applyThemeFromFile(this)">
      <button class="secondary" onclick="removeTheme()">移除主题</button>
    </div>
@@ -351,7 +446,6 @@ button{cursor:pointer;border:0}
    <div class="ocr-box">
      <div class="preview" id="ocrPreview"></div>
      <div class="ocr-actions">
-       <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
        <input type="file" id="ocrFile" class="input-file-btn" accept="image/*" value="选择图片识别" onchange="ocrFromFile(this)">
        <button class="secondary" onclick="ocrUseLast()" id="ocrUseLastBtn" disabled>使用上次识别</button>
      </div>
@@ -370,10 +464,10 @@ button{cursor:pointer;border:0}
    <p class="hint">账单只保存在当前手机浏览器本地。导出备份文件可用于保存或迁移。</p>
    <div class="actions">
      <button class="secondary" onclick="exportData()">导出备份 JSON</button>
-     <button class="secondary" onclick="exportCSV()">导出 CSV 表格</button>
+     <button class="secondary" onclick="exportCSV()">导出 CSV</button>
+     <button class="secondary" onclick="exportExcel()">导出 Excel</button>
    </div>
    <div class="field" style="margin-top:10px;">
-     <!-- 核心修复：直接使用原生 input 伪装成按钮 -->
      <input type="file" id="restoreFile" class="input-file-btn primary-file-btn" accept=".json,application/json" value="选择备份并恢复" onchange="restoreData()">
    </div>
  </div>
@@ -395,23 +489,58 @@ button{cursor:pointer;border:0}
 
 <!-- 记一笔弹窗 -->
 <div id="addModal" class="hidden" style="position:fixed;inset:0;background:#10182788;z-index:8;display:flex;align-items:flex-end">
- <div style="background:white;border-radius:23px 23px 0 0;width:100%;max-width:520px;margin:auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto">
+ <div class="modal-content" style="background:white;border-radius:23px 23px 0 0;width:100%;max-width:520px;margin:auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto">
    <div class="row"><b style="font-size:18px">记一笔</b><button class="secondary" onclick="closeAdd()">关闭</button></div>
    <div class="tabs" style="margin-top:16px">
      <button id="typeExpense" class="active" onclick="setType('支出')">支出</button>
      <button id="typeIncome" onclick="setType('收入')">收入</button>
    </div>
-   <div class="field"><label>金额（元）</label><input id="amountInput" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" style="font-size:26px;font-weight:700"></div>
+   <div class="field">
+     <label>金额（元）</label>
+     <input id="amountInput" type="text" inputmode="decimal" placeholder="0.00" style="font-size:26px;font-weight:700" onclick="toggleCalc()">
+     <div class="calc-box" id="calcBox">
+       <div class="calc-display" id="calcDisplay">0</div>
+       <div class="calc-keys">
+         <button class="fn" onclick="calcInput('AC')">AC</button>
+         <button class="fn" onclick="calcInput('DEL')">⌫</button>
+         <button class="op" onclick="calcInput('/')">÷</button>
+         <button class="op" onclick="calcInput('*')">×</button>
+         <button onclick="calcInput('7')">7</button>
+         <button onclick="calcInput('8')">8</button>
+         <button onclick="calcInput('9')">9</button>
+         <button class="op" onclick="calcInput('-')">−</button>
+         <button onclick="calcInput('4')">4</button>
+         <button onclick="calcInput('5')">5</button>
+         <button onclick="calcInput('6')">6</button>
+         <button class="op" onclick="calcInput('+')">+</button>
+         <button onclick="calcInput('1')">1</button>
+         <button onclick="calcInput('2')">2</button>
+         <button onclick="calcInput('3')">3</button>
+         <button class="eq" onclick="calcEqual()">=</button>
+         <button onclick="calcInput('0')" style="grid-column:span 2">0</button>
+         <button onclick="calcInput('.')">.</button>
+         <button class="fn" onclick="calcDone()">完成</button>
+       </div>
+     </div>
+   </div>
    <div class="field"><label>分类（多级，每级都可自定义）</label><div class="cats" id="cats"></div></div>
-   <div class="field"><label>备注</label><input id="noteInput" placeholder="例如：和朋友午餐"></div>
-   <div class="field"><label>日期</label><input id="dateInput" type="date"></div>
+   <div class="field"><label>备注</label><input id="noteInput" type="text" placeholder="例如：和朋友午餐"></div>
+   <div class="field">
+     <label>日期</label>
+     <input id="dateInput" type="date">
+     <div class="quick-dates">
+       <button onclick="setDateOffset(0)">今天</button>
+       <button onclick="setDateOffset(-1)">昨天</button>
+       <button onclick="setDateOffset(-2)">前天</button>
+     </div>
+   </div>
    <button class="primary" onclick="saveEntry()">保存账单</button>
  </div>
 </div>
 
 <!-- 识图批量确认弹窗 -->
 <div id="ocrModal" class="hidden" style="position:fixed;inset:0;background:#10182788;z-index:9;display:flex;align-items:flex-end">
- <div style="background:white;border-radius:23px 23px 0 0;width:100%;max-width:520px;margin:auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:90dvh;overflow:auto">
+ <div class="modal-content" style="background:white;border-radius:23px 23px 0 0;width:100%;max-width:520px;margin:auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:90dvh;overflow:auto">
    <div class="row"><b style="font-size:18px">确认识别的账单</b><button class="secondary" onclick="closeOcrModal()">关闭</button></div>
    <p class="hint" style="margin:10px 0">识别到以下记录，可编辑类型、分类、金额、备注、日期后批量保存。日期已自动识别，可手动修改。</p>
    <div id="ocrModalList"></div>
@@ -426,13 +555,15 @@ button{cursor:pointer;border:0}
 
 <script>
 /* =========================================================
-   简账 · 本地化 OCR + PWA 全屏 + 主题联动
+   简账 · 增强版（周期账单、搜索、Excel、快捷按钮、计算器、深色模式）
    ========================================================= */
 
-const KEY = 'jianzhang_multi_v7';
-const CUSTOM_KEY = 'jianzhang_custom_cats_v7';
-const THEME_KEY = 'jianzhang_theme_v4';
-const OCR_KEY = 'jianzhang_last_ocr_v6';
+const KEY = 'jianzhang_multi_v8';
+const CUSTOM_KEY = 'jianzhang_custom_cats_v8';
+const THEME_KEY = 'jianzhang_theme_v5';
+const QUICK_KEY = 'jianzhang_quick_v1';
+const RECUR_KEY = 'jianzhang_recurring_v1';
+const OCR_KEY = 'jianzhang_last_ocr_v7';
 
 const defaultExpenseTree = {
   '餐饮': { icon:'🍜', subs: {
@@ -469,13 +600,13 @@ const defaultIncomeTree = {
   '其他': { icon:'✨', subs: { '杂项':{icon:'🔖',subs:{}} } }
 };
 
+let customCats = loadCustomCats();
 function loadCustomCats() {
   try {
     const s = localStorage.getItem(CUSTOM_KEY);
     return s ? JSON.parse(s) : { expense:{}, income:{} };
   } catch(e) { return { expense:{}, income:{} }; }
 }
-let customCats = loadCustomCats();
 function saveCustomCats(){ localStorage.setItem(CUSTOM_KEY, JSON.stringify(customCats)); }
 
 function getTree(typeStr) {
@@ -500,6 +631,8 @@ let data = load();
 let type = '支出';
 let recordFilter = '全部';
 let selectedPath = '餐饮/午餐';
+let quickItems = loadQuick();
+let recurringList = loadRecurring();
 
 function load() {
   try {
@@ -508,6 +641,28 @@ function load() {
   } catch(e) { return { entries:[], budget:0 }; }
 }
 function persist(){ localStorage.setItem(KEY, JSON.stringify(data)); }
+
+function loadQuick() {
+  try {
+    const raw = localStorage.getItem(QUICK_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return [
+    { type:'支出', path:'餐饮/午餐', icon:'🍜', label:'午餐' },
+    { type:'支出', path:'购物', icon:'🛍️', label:'购物' },
+    { type:'支出', path:'交通', icon:'🚇', label:'交通' },
+    { type:'收入', path:'工资', icon:'💼', label:'工资' }
+  ];
+}
+function saveQuick(){ localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems)); renderQuick(); }
+
+function loadRecurring() {
+  try {
+    const raw = localStorage.getItem(RECUR_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch(e) { return []; }
+}
+function saveRecurring(){ localStorage.setItem(RECUR_KEY, JSON.stringify(recurringList)); renderRecurringList(); }
 
 const today = () => new Date().toISOString().slice(0,10);
 const monthNow = () => today().slice(0,7);
@@ -556,19 +711,65 @@ function render(){
   renderRecords();
   renderStats(m);
   document.getElementById('budgetInput').value = data.budget || '';
+  renderQuick();
+}
+
+function renderQuick() {
+  const el = document.getElementById('quickGrid');
+  if (!el) return;
+  el.innerHTML = quickItems.map((q, i) =>
+    `<div class="q" onclick="openAdd('${q.type}','${q.path}')" ondblclick="quickEdit(${i})">
+       <span>${q.icon}</span>${q.label}
+     </div>`
+  ).join('');
+}
+
+function quickEdit(i) {
+  const q = quickItems[i];
+  const newLabel = prompt('自定义快捷按钮名称（最多6字）', q.label);
+  if (newLabel && newLabel.trim()) {
+    q.label = newLabel.trim().slice(0,6);
+    saveQuick();
+    toast('快捷按钮已更新');
+  }
 }
 
 function renderRecords(){
   const m = document.getElementById('month').value || monthNow();
-  const list = monthEntries(m).filter(x => recordFilter==='全部'||x.type===recordFilter)
-    .sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
+  let list = monthEntries(m).filter(x => recordFilter==='全部'||x.type===recordFilter);
+
+  const kw = document.getElementById('searchKeyword')?.value.trim().toLowerCase() || '';
+  const min = parseFloat(document.getElementById('searchMin')?.value) || 0;
+  const max = parseFloat(document.getElementById('searchMax')?.value) || Infinity;
+  const startDate = document.getElementById('searchStartDate')?.value;
+  const endDate = document.getElementById('searchEndDate')?.value;
+
+  if (kw) {
+    list = list.filter(x =>
+      catLabel(x.category).toLowerCase().includes(kw) ||
+      (x.note || '').toLowerCase().includes(kw) ||
+      x.category.toLowerCase().includes(kw)
+    );
+  }
+  if (min > 0) list = list.filter(x => x.amount >= min);
+  if (max < Infinity) list = list.filter(x => x.amount <= max);
+  if (startDate) list = list.filter(x => x.date >= startDate);
+  if (endDate) list = list.filter(x => x.date <= endDate);
+
+  list.sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
   document.getElementById('recordCount').textContent = list.length + ' 笔';
-  document.getElementById('allRecords').innerHTML = list.map(entryHTML).join('') || '<div class="empty">这个月份还没有账单</div>';
+  document.getElementById('allRecords').innerHTML = list.map(entryHTML).join('') || '<div class="empty">没有符合条件的账单</div>';
+}
+
+function clearFilters(){
+  const ids = ['searchKeyword','searchMin','searchMax','searchStartDate','searchEndDate'];
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  renderRecords();
 }
 
 function filterRecords(f, el){
   recordFilter = f;
-  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#records .tabs button').forEach(b=>b.classList.remove('active'));
   el.classList.add('active');
   renderRecords();
 }
@@ -720,6 +921,9 @@ function show(id, el){
   if (id==='settings') {
     document.getElementById('budgetInput').value = data.budget || '';
     refreshThemePreview();
+    renderQuickSettings();
+    renderRecurringList();
+    renderRecCatSelect();
   }
 }
 
@@ -927,6 +1131,205 @@ function removeTheme(){
   saveTheme(t);
   applyTheme();
   toast('主题已移除');
+}
+
+/* ===== 新增：周期账单 ===== */
+function renderRecCatSelect() {
+  const typeSel = document.getElementById('recType').value;
+  const tree = getTree(typeSel);
+  const options = [];
+  function walk(node, prefix) {
+    for (const [k, v] of Object.entries(node)) {
+      const path = prefix ? prefix + '/' + k : k;
+      options.push({ path, label: path, icon: v.icon || '📁' });
+      if (v.subs) walk(v.subs, path);
+    }
+  }
+  walk(tree, '');
+  const container = document.getElementById('recCatContainer');
+  if (container) {
+    container.innerHTML = `<select id="recCat" style="width:100%;padding:10px;border-radius:8px;border:1px solid #e7eaf0;background:#fafbfc;color:var(--ink);">
+      ${options.map(o => `<option value="${o.path}">${o.icon} ${o.label}</option>`).join('')}
+    </select>`;
+  }
+}
+
+function addRecurring() {
+  const amount = Number(document.getElementById('recAmount').value);
+  const type = document.getElementById('recType').value;
+  const category = document.getElementById('recCat')?.value;
+  const note = document.getElementById('recNote').value.trim();
+  const day = Number(document.getElementById('recDay').value);
+  if (!amount || amount <= 0 || !category) { toast('请填写金额和分类'); return; }
+  if (day < 1 || day > 28) { toast('日期请填 1-28 之间'); return; }
+  recurringList.push({
+    id: Date.now().toString(36),
+    type, category, amount: Math.round(amount*100)/100, note: note || category, day
+  });
+  saveRecurring();
+  document.getElementById('recAmount').value = '';
+  document.getElementById('recNote').value = '';
+  toast('周期账单已添加');
+}
+
+function renderRecurringList() {
+  const el = document.getElementById('recurringList');
+  if (!el) return;
+  if (!recurringList.length) {
+    el.innerHTML = '<div class="muted" style="padding:8px 0">暂无周期账单</div>';
+    return;
+  }
+  el.innerHTML = recurringList.map(r => `
+    <div class="recurring-item">
+      <div class="ri-main">
+        <b>${esc(r.note)}</b>
+        <small>${r.type} · ${esc(r.category)} · 每月 ${r.day} 号</small>
+      </div>
+      <div class="ri-amount">${money(r.amount)}</div>
+      <button class="ri-del" onclick="removeRecurring('${r.id}')">×</button>
+    </div>
+  `).join('');
+}
+
+function removeRecurring(id) {
+  if (!confirm('删除此周期账单？')) return;
+  recurringList = recurringList.filter(r => r.id !== id);
+  saveRecurring();
+}
+
+/* 在每次渲染时检查是否需要自动生成周期账单 */
+function checkRecurring() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  const key = `jianzhang_recurring_done_${y}_${m}`;
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem(key)) || {}; } catch(e) {}
+  recurringList.forEach(r => {
+    const rid = r.id;
+    if (d >= r.day && !done[rid]) {
+      const dateStr = `${y}-${String(m).padStart(2,'0')}-${String(r.day).padStart(2,'0')}`;
+      data.entries.push({
+        id: 'rec_' + Date.now().toString(36) + rid,
+        type: r.type,
+        category: r.category,
+        amount: r.amount,
+        note: r.note || '周期账单',
+        date: dateStr,
+        created: Date.now()
+      });
+      done[rid] = true;
+    }
+  });
+  localStorage.setItem(key, JSON.stringify(done));
+  persist();
+}
+
+/* ===== 新增：快捷按钮设置 ===== */
+function renderQuickSettings() {
+  const el = document.getElementById('quickSettings');
+  if (!el) return;
+  const allOptions = [];
+  ['支出', '收入'].forEach(t => {
+    const tree = getTree(t);
+    function walk(node, prefix) {
+      for (const [k, v] of Object.entries(node)) {
+        const path = prefix ? prefix + '/' + k : k;
+        allOptions.push({ type: t, path, label: path, icon: v.icon || '📁' });
+        if (v.subs) walk(v.subs, path);
+      }
+    }
+    walk(tree, '');
+  });
+
+  el.innerHTML = quickItems.map((q, i) => `
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <select style="flex:1;padding:8px;border-radius:8px;border:1px solid #e7eaf0;background:#fafbfc;color:var(--ink);" onchange="updateQuickItem(${i}, this.value)">
+        ${allOptions.map(o => `<option value="${o.type}||${o.path}" ${(o.type===q.type && o.path===q.path)?'selected':''}>${o.icon} ${o.label}</option>`).join('')}
+      </select>
+      <button class="secondary" style="padding:8px 12px;min-width:auto;" onclick="removeQuickItem(${i})">删除</button>
+    </div>
+  `).join('') + `
+    <button class="secondary" style="width:100%;margin-top:6px;" onclick="addQuickItem()">+ 添加快捷按钮</button>
+  `;
+}
+
+function addQuickItem() {
+  if (quickItems.length >= 4) { toast('最多 4 个快捷按钮'); return; }
+  quickItems.push({ type:'支出', path:'其他/杂项', icon:'📦', label:'其他' });
+  saveQuick();
+  renderQuickSettings();
+}
+
+function updateQuickItem(i, val) {
+  const [type, path] = val.split('||');
+  quickItems[i] = { type, path, icon: iconFor(path, type), label: catLabel(path) };
+  saveQuick();
+  renderQuickSettings();
+}
+
+function removeQuickItem(i) {
+  if (quickItems.length <= 1) { toast('至少保留一个'); return; }
+  quickItems.splice(i, 1);
+  saveQuick();
+  renderQuickSettings();
+}
+
+/* ===== 新增：计算器 ===== */
+let calcMode = false;
+let calcExpression = '';
+
+function toggleCalc() {
+  const box = document.getElementById('calcBox');
+  if (!box) return;
+  box.classList.toggle('show');
+  calcMode = box.classList.contains('show');
+  if (calcMode) {
+    const amt = document.getElementById('amountInput').value;
+    calcExpression = amt || '0';
+    updateCalcDisplay();
+  }
+}
+
+function updateCalcDisplay() {
+  const el = document.getElementById('calcDisplay');
+  if (el) el.textContent = calcExpression || '0';
+  const amtEl = document.getElementById('amountInput');
+  if (amtEl) amtEl.value = calcExpression || '';
+}
+
+function calcInput(val) {
+  if (val === 'AC') { calcExpression = ''; }
+  else if (val === 'DEL') { calcExpression = calcExpression.slice(0, -1); }
+  else { calcExpression += val; }
+  updateCalcDisplay();
+}
+
+function calcEqual() {
+  try {
+    const result = Function('"use strict";return (' + calcExpression + ')')();
+    calcExpression = String(Math.round(result * 100) / 100);
+  } catch(e) {
+    calcExpression = '0';
+  }
+  updateCalcDisplay();
+}
+
+function calcDone() {
+  document.getElementById('calcBox').classList.remove('show');
+  calcMode = false;
+  const amt = parseFloat(calcExpression);
+  if (!isNaN(amt)) {
+    document.getElementById('amountInput').value = amt;
+  }
+}
+
+/* ===== 新增：快捷日期 ===== */
+function setDateOffset(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  document.getElementById('dateInput').value = d.toISOString().slice(0,10);
 }
 
 let ocrWorker = null;
@@ -1375,6 +1778,8 @@ function openAdd(t='支出', c){
   document.getElementById('amountInput').value = '';
   document.getElementById('noteInput').value = '';
   document.getElementById('dateInput').value = today();
+  document.getElementById('calcBox').classList.remove('show');
+  calcMode = false;
   document.getElementById('addModal').classList.remove('hidden');
   document.getElementById('amountInput').focus();
 }
@@ -1404,6 +1809,7 @@ function deleteEntry(id){
   data.entries = data.entries.filter(x=>x.id!==id);
   persist();
   render();
+  toast('已删除');
 }
 
 function saveBudget(){
@@ -1414,12 +1820,30 @@ function saveBudget(){
 }
 
 function exportData(){
-  download('简账备份-'+today()+'.json', JSON.stringify({version:8, exportedAt:new Date().toISOString(), ...data, customCats, theme:getTheme()}, null, 2), 'application/json');
+  download('简账备份-'+today()+'.json', JSON.stringify({version:9, exportedAt:new Date().toISOString(), ...data, customCats, theme:getTheme(), quickItems, recurringList}, null, 2), 'application/json');
 }
 function exportCSV(){
   const rows = [['日期','类型','分类路径','金额','备注'], ...data.entries.map(x=>[x.date,x.type,x.category,x.amount,x.note])];
   const csv = '\ufeff' + rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
   download('简账账单-'+today()+'.csv', csv, 'text/csv;charset=utf-8');
+}
+function exportExcel(){
+  let xml = `<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="简账账单">
+    <Table>
+      <Row><Cell><Data ss:Type="String">日期</Data></Cell><Cell><Data ss:Type="String">类型</Data></Cell><Cell><Data ss:Type="String">分类路径</Data></Cell><Cell><Data ss:Type="Number">金额</Data></Cell><Cell><Data ss:Type="String">备注</Data></Cell></Row>`;
+  data.entries.forEach(x => {
+    xml += `<Row>
+      <Cell><Data ss:Type="String">${esc(x.date)}</Data></Cell>
+      <Cell><Data ss:Type="String">${esc(x.type)}</Data></Cell>
+      <Cell><Data ss:Type="String">${esc(x.category)}</Data></Cell>
+      <Cell><Data ss:Type="Number">${x.amount}</Data></Cell>
+      <Cell><Data ss:Type="String">${esc(x.note||'')}</Data></Cell>
+    </Row>`;
+  });
+  xml += `</Table></Worksheet></Workbook>`;
+  download('简账账单-'+today()+'.xls', xml, 'application/vnd.ms-excel');
 }
 function download(name, content, mime){
   const a = document.createElement('a');
@@ -1438,6 +1862,8 @@ function restoreData(){
       data = { entries:x.entries, budget:Number(x.budget)||0 };
       if (x.customCats) { customCats = x.customCats; saveCustomCats(); }
       if (x.theme) { saveTheme(x.theme); applyTheme(); }
+      if (x.quickItems) { quickItems = x.quickItems; saveQuick(); }
+      if (x.recurringList) { recurringList = x.recurringList; saveRecurring(); }
       persist();
       render();
       toast('备份恢复成功');
@@ -1464,9 +1890,15 @@ document.getElementById('month').value = monthNow();
 document.getElementById('month').addEventListener('change', render);
 injectOverlayStyle();
 applyTheme();
+checkRecurring();   // 检查并自动生成周期账单
 render();
 if (!selectedPath) selectedPath = '餐饮/午餐';
 setType('支出');
+
+// 初始化设置页面内容
+renderRecCatSelect();
+renderRecurringList();
+renderQuickSettings();
 </script>
 </body>
 </html>
