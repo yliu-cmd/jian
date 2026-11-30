@@ -487,7 +487,7 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
 <!-- 记一笔弹窗 -->
 <div id="addModal" class="hidden" style="position:fixed;inset:0;background:#10182788;z-index:8;display:flex;align-items:flex-end">
  <div class="modal-content" style="background:white;border-radius:23px 23px 0 0;width:100%;max-width:520px;margin:auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto">
-   <div class="row"><b style="font-size:18px">记一笔</b><button class="secondary" onclick="closeAdd()">关闭</button></div>
+   <div class="row"><b id="addModalTitle" style="font-size:18px">记一笔</b><button class="secondary" onclick="closeAdd()">关闭</button></div>
    <div class="tabs" style="margin-top:16px">
      <button id="typeExpense" class="active" onclick="setType('支出')">支出</button>
      <button id="typeIncome" onclick="setType('收入')">收入</button>
@@ -531,7 +531,7 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
        <button onclick="setDateOffset(-2)">前天</button>
      </div>
    </div>
-   <button class="primary" onclick="saveEntry()">保存账单</button>
+   <button class="primary" id="saveEntryBtn" onclick="saveEntry()">保存账单</button>
  </div>
 </div>
 
@@ -628,6 +628,7 @@ let data = load();
 let type = '支出';
 let recordFilter = '全部';
 let selectedPath = '餐饮/午餐';
+let editingEntryId = null;
 let quickItems = loadQuick();
 let recurringList = loadRecurring();
 
@@ -687,7 +688,7 @@ function catLabel(categoryPath){ const p = categoryPath.split('/'); return p[p.l
 function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function entryHTML(x){
-  return `<div class="entry"><div class="ico">${iconFor(x.category,x.type)}</div><div class="entrymain"><b>${esc(catLabel(x.category))}${x.note?' · '+esc(x.note):''}</b><small>${x.date} · ${esc(x.category)}</small></div><div class="amount ${x.type==='收入'?'income':'expense'}">${x.type==='收入'?'+':'−'}${money(x.amount)}</div><button aria-label="删除" onclick="deleteEntry('${x.id}')" style="background:none;color:#a3acba;padding:5px">×</button></div>`;
+  return `<div class="entry"><div class="ico">${iconFor(x.category,x.type)}</div><div class="entrymain"><b>${esc(catLabel(x.category))}${x.note?' · '+esc(x.note):''}</b><small>${x.date} · ${esc(x.category)}</small></div><div class="amount ${x.type==='收入'?'income':'expense'}">${x.type==='收入'?'+':'−'}${money(x.amount)}</div><button aria-label="编辑" title="编辑这笔账单" onclick="editEntry('${x.id}')" style="background:none;color:var(--primary);padding:5px;font-size:14px">✎</button><button aria-label="删除" title="删除这笔账单" onclick="deleteEntry('${x.id}')" style="background:none;color:#a3acba;padding:5px">×</button></div>`;
 }
 
 function render(){
@@ -1786,6 +1787,7 @@ function addCustomLevel(parentPath, level){
 }
 
 function openAdd(t='支出', c){
+  editingEntryId = null;
   setType(t);
   if (c) {
     const tree = getTree(type);
@@ -1795,6 +1797,8 @@ function openAdd(t='支出', c){
     else selectedPath = Object.keys(tree)[0] || '餐饮/午餐';
   }
   renderCats();
+  document.getElementById('addModalTitle').textContent = '记一笔';
+  document.getElementById('saveEntryBtn').textContent = '保存账单';
   document.getElementById('amountInput').value = '';
   document.getElementById('noteInput').value = '';
   document.getElementById('dateInput').value = today();
@@ -1803,25 +1807,55 @@ function openAdd(t='支出', c){
   document.getElementById('addModal').classList.remove('hidden');
   document.getElementById('amountInput').focus();
 }
-function closeAdd(){ document.getElementById('addModal').classList.add('hidden'); }
+function editEntry(id){
+  const entry = data.entries.find(x => x.id === id);
+  if (!entry) { toast('找不到这笔账单'); return; }
+  editingEntryId = id;
+  setType(entry.type);
+  selectedPath = entry.category;
+  renderCats();
+  document.getElementById('addModalTitle').textContent = '编辑账单';
+  document.getElementById('saveEntryBtn').textContent = '保存修改';
+  document.getElementById('amountInput').value = String(entry.amount);
+  document.getElementById('noteInput').value = entry.note || '';
+  document.getElementById('dateInput').value = entry.date || today();
+  document.getElementById('calcBox').classList.remove('show');
+  calcMode = false;
+  document.getElementById('addModal').classList.remove('hidden');
+  document.getElementById('amountInput').focus();
+}
+function closeAdd(){
+  document.getElementById('addModal').classList.add('hidden');
+  editingEntryId = null;
+}
 
 function saveEntry(){
   const amount = Number(document.getElementById('amountInput').value);
   if (!Number.isFinite(amount) || amount <= 0) { toast('请输入大于 0 的金额'); return; }
   if (!selectedPath) { toast('请选择分类'); return; }
-  data.entries.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+  const values = {
     type,
     category: selectedPath,
     amount: Math.round(amount*100)/100,
     note: document.getElementById('noteInput').value.trim(),
-    date: document.getElementById('dateInput').value || today(),
-    created: Date.now()
-  });
+    date: document.getElementById('dateInput').value || today()
+  };
+  if (editingEntryId) {
+    const entry = data.entries.find(x => x.id === editingEntryId);
+    if (!entry) { toast('找不到这笔账单'); closeAdd(); return; }
+    Object.assign(entry, values);
+    toast('账单修改成功');
+  } else {
+    data.entries.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+      ...values,
+      created: Date.now()
+    });
+    toast('已保存到本机');
+  }
   persist();
   closeAdd();
   render();
-  toast('已保存到本机');
 }
 
 function deleteEntry(id){
