@@ -312,17 +312,19 @@ body.mode-wallpaper .top .stat {
 .attach-preview { max-width: 100px; max-height: 100px; object-fit: cover; border-radius: 8px; margin-top: 8px; display: none; }
 .attach-preview.show { display: block; }
 
-/* 新增：年度统计容器 & 内置图标库样式 */
 .year-stats-container { display: flex; flex-direction: column; gap: 12px; }
 .icon-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
 .icon-item { background: #f5f7fb; border-radius: 8px; font-size: 24px; display: flex; align-items: center; justify-content: center; height: 44px; cursor: pointer; transition: transform 0.1s; }
 .icon-item:active { transform: scale(0.9); background: #e0e6f0; }
 
-/* 自定义壁纸相册 */
 .wallpaper-gallery { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; margin-top: 8px; }
 .wallpaper-thumb { width: 60px; height: 60px; border-radius: 8px; background-size: cover; background-position: center; flex-shrink: 0; border: 2px solid transparent; cursor: pointer; position: relative; }
 .wallpaper-thumb.active { border-color: var(--accent); }
 .wallpaper-thumb .del-btn { position: absolute; top: -5px; right: -5px; background: var(--red); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+/* 快捷捕捉 Toast 按钮 */
+.clip-toast { position: fixed; top: env(safe-area-inset-top, 20px); left: 50%; transform: translateX(-50%) translateY(-100px); background: var(--accent); color: #fff; padding: 12px 20px; border-radius: 30px; box-shadow: 0 4px 15px rgba(49, 94, 251, 0.4); z-index: 20; display: flex; align-items: center; gap: 10px; font-size: 14px; transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); cursor: pointer; }
+.clip-toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -640,7 +642,6 @@ body.mode-wallpaper .top .stat {
  </div>
 </div>
 
-<!-- 图标选择弹窗 -->
 <div id="iconPickerModal" class="hidden" style="position:fixed;inset:0;background:#10182788;z-index:12;display:flex;align-items:center;justify-content:center">
   <div class="modal-content" style="background:white;border-radius:20px;width:90%;max-width:340px;padding:20px;">
     <div class="row"><b style="font-size:16px">选择图标</b><button class="secondary" onclick="closeIconPicker()" style="padding:6px 10px">取消</button></div>
@@ -677,6 +678,11 @@ body.mode-wallpaper .top .stat {
  </div>
 </div>
 
+<!-- 剪贴板捕捉提示 -->
+<div id="clipToast" class="clip-toast" onclick="applyClipboardData()">
+  <span>📋 发现剪贴板有账单，点击自动填入</span>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -684,13 +690,13 @@ body.mode-wallpaper .top .stat {
    简账 · 终极版（年度统计、图标库、壁纸相册、快捷指令）
    ========================================================= */
 
-const KEY = 'jianzhang_multi_v12';
-const CUSTOM_KEY = 'jianzhang_custom_cats_v12';
-const THEME_KEY = 'jianzhang_theme_v12';
-const QUICK_KEY = 'jianzhang_quick_v12';
-const RECUR_KEY = 'jianzhang_recurring_v12';
-const BUDGETS_KEY = 'jianzhang_budgets_v12';
-const OCR_LEARN_KEY = 'jianzhang_ocr_learn_v12';
+const KEY = 'jianzhang_multi_v13';
+const CUSTOM_KEY = 'jianzhang_custom_cats_v13';
+const THEME_KEY = 'jianzhang_theme_v13';
+const QUICK_KEY = 'jianzhang_quick_v13';
+const RECUR_KEY = 'jianzhang_recurring_v13';
+const BUDGETS_KEY = 'jianzhang_budgets_v13';
+const OCR_LEARN_KEY = 'jianzhang_ocr_learn_v13';
 
 const defaultExpenseTree = {
   '餐饮': { icon:'🍜', subs: {
@@ -1026,7 +1032,6 @@ function renderYearStats() {
   const monthsWithData = new Set(list.map(x => x.date.slice(5,7))).size || 1;
   document.getElementById('yearAvgMonth').textContent = money(s.out / monthsWithData);
 
-  // 柱状图
   const monthlyData = Array(12).fill(0);
   list.filter(x => x.type === '支出').forEach(x => {
     const mo = parseInt(x.date.slice(5,7)) - 1;
@@ -1053,7 +1058,6 @@ function renderYearStats() {
     }
   });
 
-  // 分类排行（按一级分类汇总全年）
   const tree = {};
   list.filter(x => x.type === '支出').forEach(x => {
     const top = x.category.split('/')[0];
@@ -1210,11 +1214,9 @@ function getLuminance(hex){
 
 function applyTheme(){
   const t = getTheme();
-  // 如果存在 images 数组且不为空，则使用第一张作为背景
   if (t.images && t.images.length > 0) {
     document.documentElement.style.setProperty('--theme-image', `url(${t.images[0]})`);
   } else if (t.image) {
-    // 兼容旧版
     document.documentElement.style.setProperty('--theme-image', `url(${t.image})`);
   } else {
     document.documentElement.style.setProperty('--theme-image', 'none');
@@ -1334,7 +1336,7 @@ function applyThemeFromFile(input){
     const t = getTheme();
     if (!t.images) t.images = [];
     if (t.image) { t.images.push(t.image); delete t.image; }
-    t.images.unshift(reader.result); // 新图片放最前面，作为封面
+    t.images.unshift(reader.result);
     saveTheme(t); applyTheme(); toast('壁纸已添加');
   };
   reader.readAsDataURL(f); input.value = '';
@@ -1990,7 +1992,7 @@ function saveBudget(){
 }
 
 function exportData(){
-  download('简账备份-'+today()+'.json', JSON.stringify({version:12, ...data, customCats, theme:getTheme(), quickItems, recurringList, budgets, ocrLearn}, null, 2), 'application/json');
+  download('简账备份-'+today()+'.json', JSON.stringify({version:13, ...data, customCats, theme:getTheme(), quickItems, recurringList, budgets, ocrLearn}, null, 2), 'application/json');
 }
 function exportCSV(){
   const list = getFilteredRecords();
@@ -2056,6 +2058,49 @@ function toast(s){
   setTimeout(()=>t.classList.remove('show'), 2200);
 }
 
+// 剪贴板数据捕捉逻辑
+let clipDetectedData = null;
+async function checkClipboardForReceipt() {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.readText) return;
+    const text = await navigator.clipboard.readText();
+    if (!text || text.length < 5) return;
+
+    // 简单的匹配规则：包含金额数字，且可能包含"元"、"付款"、"支付"等字样
+    const amtMatch = text.match(/(?:付款|支付|消费|金额|合计)[^\d]{0,5}([0-9]+(?:\.[0-9]{1,2})?)/i) || text.match(/([0-9]+(?:\.[0-9]{1,2})?)\s*元/);
+    
+    if (amtMatch) {
+      const amount = parseFloat(amtMatch[1]);
+      // 排除时间、单号等超长数字
+      if (amount > 0 && amount < 100000 && !text.includes(String(amount).repeat(2))) {
+        clipDetectedData = { amount: amount, raw: text.slice(0, 50) };
+        const el = document.getElementById('clipToast');
+        el.querySelector('span').textContent = `📋 发现金额：¥${amount}，点击自动填入`;
+        el.classList.add('show');
+        // 10秒后自动隐藏
+        setTimeout(() => el.classList.remove('show'), 10000);
+      }
+    }
+  } catch(e) {
+    // 忽略没有权限或用户拒绝的情况
+  }
+}
+
+function applyClipboardData() {
+  if (!clipDetectedData) return;
+  document.getElementById('clipToast').classList.remove('show');
+  
+  openAdd('支出', '其他/杂项');
+  setTimeout(() => {
+    document.getElementById('amountInput').value = clipDetectedData.amount;
+    document.getElementById('noteInput').value = '剪贴板捕捉';
+    clipDetectedData = null;
+    // 提示用户选分类
+    toast('金额已填入，请选择分类');
+  }, 300);
+}
+
+// 初始化
 document.getElementById('month').value = monthNow();
 document.getElementById('month').addEventListener('change', render);
 injectOverlayStyle();
@@ -2069,14 +2114,31 @@ renderRecurringList();
 renderQuickSettings();
 renderBudgetSettings();
 
-// 快捷指令 URL 识别：如果从快捷指令带参数打开，自动弹出记账
+// 监听 URL 参数（用于快捷指令一键记账）
 setTimeout(() => {
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('action') === 'add') {
-    openAdd('支出', '餐饮/午餐'); // 默认打开餐饮
-    setTimeout(() => document.getElementById('amountInput').focus(), 300);
+  const action = urlParams.get('action');
+  const amount = urlParams.get('amount');
+  const note = urlParams.get('note');
+
+  if (action === 'add' || amount) {
+    openAdd('支出', '餐饮/午餐');
+    setTimeout(() => {
+      if (amount) document.getElementById('amountInput').value = amount;
+      if (note) document.getElementById('noteInput').value = note;
+      if (amount) {
+        // 如果有金额，自动聚焦到分类选择区域
+        document.getElementById('cats').scrollIntoView({behavior: 'smooth', block: 'center'});
+      } else {
+        document.getElementById('amountInput').focus();
+      }
+    }, 300);
   }
 }, 500);
-</script>
-</body>
-</html>
+
+// 应用启动时检测一次剪贴板
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    setTimeout(checkClipboardForReceipt, 1000);
+  }
+});
