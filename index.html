@@ -1339,37 +1339,19 @@ let lastOcrText = '';
 let lastParsedList = [];
 let pendingOcrList = [];
 
-// OCR 资源采用多镜像加载：手机端不再强制依赖项目目录中的 tesseract-assets。
-// 优先使用国内 npm 镜像，失败后再尝试其他 CDN。
-async function loadScriptFromList(urls){
-  for (const url of urls) {
-    try {
-      await new Promise((resolve, reject) => {
-        const s = document.createElement('script');
-        s.src = url;
-        s.async = true;
-        s.onload = resolve;
-        s.onerror = () => { s.remove(); reject(new Error('脚本加载失败：' + url)); };
-        document.head.appendChild(s);
-      });
-      if (window.Tesseract) return true;
-    } catch(e) {
-      console.warn('OCR CDN 尝试失败：', url, e);
-    }
-  }
-  return !!window.Tesseract;
-}
+// OCR 全部使用项目内本地资源，不依赖任何 CDN 或外部网络。
+const OCR_ASSET_BASE = './tesseract-assets/';
 
-async function ensureTesseract(){
-  if (window.Tesseract) return true;
-  // cdnjs 提供了 5.1.1 的正式发布文件；再按顺序尝试其他镜像。
-  return await loadScriptFromList([
-    'https://registry.npmmirror.com/tesseract.js/5.1.1/files/dist/tesseract.min.js',
-    'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js',
-    'https://unpkg.com/tesseract.js@5.1.1/dist/tesseract.min.js',
-    'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',
-    'https://npm.elemecdn.com/tesseract.js@5.1.1/dist/tesseract.min.js'
-  ]);
+function ensureTesseract(){
+  if (window.Tesseract) return Promise.resolve(true);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = OCR_ASSET_BASE + 'tesseract.min.js';
+    script.async = true;
+    script.onload = () => window.Tesseract ? resolve(true) : reject(new Error('本地 Tesseract 主程序加载后未初始化'));
+    script.onerror = () => reject(new Error('无法加载本地 OCR 主程序：' + script.src));
+    document.head.appendChild(script);
+  });
 }
 
 async function getOcrWorker(){
@@ -1377,69 +1359,37 @@ async function getOcrWorker(){
   if (ocrLoading) return null;
   ocrLoading = true;
   try {
-    const ok = await ensureTesseract();
-    if (!ok) throw new Error('Tesseract.js 主程序无法从可用 CDN 加载');
-
-    // Worker、WASM 核心和中文语言包分别设置镜像源。
-    // 关键修复：之前 Worker 虽然来自备用 CDN，但它加载的 WASM 核心仍固定走 jsDelivr，
-    // 因此所有 Worker 最终都在 importScripts 阶段失败。
-    const workerSources = [
-      'https://registry.npmmirror.com/tesseract.js/5.1.1/files/dist/worker.min.js',
-      'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/worker.min.js',
-      'https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js',
-      'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
-      'https://npm.elemecdn.com/tesseract.js@5.1.1/dist/worker.min.js'
-    ];
-    const coreSources = [
-      'https://registry.npmmirror.com/tesseract.js-core/5.0.0/files/',
-      'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0/',
-      'https://unpkg.com/tesseract.js-core@5.0.0/'
-    ];
-    const languageSources = [
-      'https://registry.npmmirror.com/@tesseract.js-data/chi_sim/4.0.0/files/',
-      'https://tessdata.projectnaptha.com/4.0.0/'
-    ];
-    const errors = [];
-    for (const workerPath of workerSources) {
-      for (const corePath of coreSources) {
-        for (const langPath of languageSources) {
-          try {
-            ocrWorker = await Tesseract.createWorker('chi_sim', 1, {
-              workerPath,
-              corePath,
-              langPath,
-              gzip: true,
-              logger: m => {
-                if (m && m.status) {
-                  const el = document.getElementById('ocrResult');
-                  if (el && m.status === 'recognizing text') {
-                    el.textContent = '正在识别图片… ' + Math.round((m.progress || 0) * 100) + '%';
-                  }
-                }
-              }
-            });
-            return ocrWorker;
-          } catch (workerError) {
-            errors.push('Worker=' + workerPath + '；Core=' + corePath + '；语言包=' + langPath + '：' + (workerError && workerError.message ? workerError.message : String(workerError)));
-            console.warn('OCR 资源组合加载失败，尝试下一组：', workerPath, corePath, langPath, workerError);
-            if (ocrWorker && ocrWorker.terminate) {
-              try { await ocrWorker.terminate(); } catch (_) {}
-            }
-            ocrWorker = null;
+    await ensureTesseract();
+    ocrWorker = await Tesseract.createWorker('chi_sim', 1, {
+      workerPath: OCR_ASSET_BASE + 'worker.min.js',
+      corePath: OCR_ASSET_BASE,
+      langPath: OCR_ASSET_BASE,
+      gzip: true,
+      logger: m => {
+        if (m && m.status) {
+          const el = document.getElementById('ocrResult');
+          if (el && m.status === 'recognizing text') {
+            el.textContent = '正在识别图片… ' + Math.round((m.progress || 0) * 100) + '%';
+          } else if (el && m.status === 'loading language traineddata') {
+            el.textContent = '正在加载中文识别模型… ' + Math.round((m.progress || 0) * 100) + '%';
           }
         }
       }
-    }
-    throw new Error('所有 OCR 资源组合均加载失败。' + errors.slice(-6).join('；'));
+    });
+    return ocrWorker;
   } catch(e) {
-    console.error('OCR Worker 初始化失败:', e);
+    console.error('本地 OCR Worker 初始化失败:', e);
     window.__jianzhangOcrError = e && e.message ? e.message : String(e);
+    if (ocrWorker && ocrWorker.terminate) {
+      try { await ocrWorker.terminate(); } catch (_) {}
+    }
+    ocrWorker = null;
     return null;
   } finally {
     ocrLoading = false;
   }
 }
-  
+
 function ocrFromFile(input){
   const f = input.files[0];
   if (!f) return;
