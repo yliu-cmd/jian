@@ -1000,7 +1000,6 @@ function applyTheme(){
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', topBgSolid);
   
-  // 切换壁纸优先模式的类
   document.body.classList.toggle('wallpaper-priority', t.bgMode === 'wallpaper');
   
   refreshThemePreview();
@@ -1358,11 +1357,11 @@ async function getOcrWorker(){
   const ok = await ensureTesseract();
   if (!ok) { ocrLoading = false; return null; }
   try {
-    // 完全走官方 CDN 和镜像，同时加载中英文
-    ocrWorker = await Tesseract.createWorker('chi_sim+eng', 1, {
+    // 完全走 CDN 和 jsDelivr 镜像，只加载简体中文，避免找不到英文包
+    ocrWorker = await Tesseract.createWorker('chi_sim', 1, {
       workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
       corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5/',
-      langPath: 'https://tessdata.projectnaptha.com/4.0.0_best_int/',
+      langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/chi_sim@1.0.0/4.0.0_best_int/',
     });
     ocrLoading = false;
     return ocrWorker;
