@@ -91,7 +91,28 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
   padding: calc(24px + env(safe-area-inset-top)) 20px 26px;
   border-radius:0 0 25px 25px; position:relative;overflow:hidden;
   transition:background .3s, color .3s;
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+}
+
+/* 清晰模式下：顶部标头变半透明 */
+body.mode-clear .top {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+body.mode-clear .top .stat {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* 壁纸优先模式下：顶部标头几乎全透明，仅保留极淡的遮罩 */
+body.mode-wallpaper .top {
+  background: rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+body.mode-wallpaper .top .stat {
+  background: rgba(0, 0, 0, 0.15);
 }
 .topline{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand{font-size:19px;font-weight:700;letter-spacing:1px}
@@ -1002,6 +1023,9 @@ function applyTheme(){
   if (meta) meta.setAttribute('content', topBgSolid);
   
   document.body.classList.toggle('wallpaper-priority', t.bgMode === 'wallpaper');
+  // 新增：用于顶部标头透明度控制
+  document.body.classList.toggle('mode-clear', t.bgMode === 'clear');
+  document.body.classList.toggle('mode-wallpaper', t.bgMode === 'wallpaper');
   
   refreshThemePreview();
   renderColorSwatches();
