@@ -6,24 +6,25 @@
 <meta name="theme-color" content="#101827">
 <title>简账 · 旗舰版</title>
 
-<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315efb'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3E简%3C/text%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="简账">
 <meta name="mobile-web-app-capable" content="yes">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315efb'/%3E%3Ctext x='32' y='42' font-size='28' text-anchor='middle' fill='white' font-family='sans-serif'%3E简%3C/text%3E%3C/svg%3E">
 
 <style>
 :root{
-  --bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#8791a3;--line:#edf0f5;
+  --bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#5c6779;--line:#edf0f5;
   --accent:#315efb;--green:#159b72;--red:#e05b62;--nav:#fff;
   --theme-image:none;--theme-overlay:0.85;--card-alpha:1;--bg-blur:0px;
-  --top-bg:#101827;--top-text:#ffffff;--top-label:#aab5c6;
+  --glass-a:0.3;--glass-hi:0.68;--glass-lo:0.14;--glass-blur:24px;--glass-rgb:255,255,255;
+  --top-bg:#101827;--top-text:#ffffff;--top-label:#c6cfdd;
   --stat-bg:#202c40;--stat-text:#ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg:#0f1420; --card:#1a2233; --ink:#e8edf5; --muted:#8b96a8; --line:#2a3548;
+    --bg:#0f1420; --card:#1a2233; --ink:#e8edf5; --muted:#a7b3c6; --line:#2a3548;
     --nav:#1a2233;
   }
 }
@@ -40,11 +41,8 @@ body{
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0}
 
-body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
-.stat-card, .stat-card h4, .stat-card .value,
-.cat, .cat span, .btn-clear, .filter-row input, .filter-row select {
-  text-shadow: 0 1px 3px rgba(0,0,0,0.35);
-}
+body.text-light { text-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+body.text-light .muted, body.text-light .hint, body.text-light small { text-shadow: 0 1px 2px rgba(0,0,0,0.65); }
 
 @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
 @keyframes scaleIn { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
@@ -69,14 +67,14 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
   display: inline-block; width: 100%; min-height: 48px;
   margin: 0; padding: 12px 16px; border: 0; border-radius: 10px;
   background: #f0f3f9; color: #34415a;
-  font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  font: 14px var(--font-sans);
   cursor: pointer;
 }
 .input-file-btn::-webkit-file-upload-button {
   display: inline-block; width: 100%; min-height: 48px;
   margin: 0; padding: 12px 16px; border: 0; border-radius: 10px;
   background: #f0f3f9; color: #34415a;
-  font: 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+  font: 14px var(--font-sans);
   cursor: pointer;
 }
 .primary-file-btn { background: var(--accent); color: #fff; font-weight: 600; padding: 13px 16px; border-radius: 12px; }
@@ -99,7 +97,7 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
 .topline{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .brand{font-size:19px;font-weight:700;letter-spacing:1px}
 .monthpick{background:rgba(255,255,255,0.1);color:var(--top-text);border:1px solid rgba(255,255,255,0.2);padding:7px 10px;border-radius:10px}
-.label{color:var(--top-label);font-size:12px}
+.label{color:var(--top-label);font-size:13px}
 .balance{font-size:34px;font-weight:700;margin:9px 0 18px;letter-spacing:.4px}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .stat{background:var(--stat-bg);padding:12px 14px;border-radius:14px;transition:background .3s}
@@ -108,7 +106,7 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
 .card{background:rgba(255,255,255,var(--card-alpha));border-radius:18px;padding:17px;margin-bottom:14px;box-shadow:0 4px 18px #17203308;backdrop-filter:blur(6px);transition:background .25s}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .title{font-weight:700;font-size:16px}
-.muted{color:var(--muted);font-size:12px}
+.muted{color:var(--muted);font-size:13px}
 .budgetbar{height:8px;background:#eef1f6;border-radius:10px;margin:13px 0 8px;overflow:hidden}
 .budgetbar i{display:block;height:100%;background:var(--accent);border-radius:10px;width:0;transition:width 0.3s}
 .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}
@@ -116,28 +114,32 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
 .q:active{transform:scale(0.96);background:#e8ecf5}
 .q span{display:block;font-size:21px;margin-bottom:5px}
 .tabs{display:flex;gap:8px;background:#f2f4f8;padding:4px;border-radius:11px}
-.tabs button{flex:1;padding:8px;background:transparent;border-radius:8px;color:#788397}
+.tabs button{flex:1;padding:9px;background:transparent;border-radius:8px;color:#5b6678;font-size:13px}
 .tabs button.active{background:#fff;color:#172033;box-shadow:0 2px 6px #0000000b}
-.entry{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:11px}
+.entry{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:9px}
 .entry:last-child{border:0}
 .ico{width:39px;height:39px;border-radius:13px;background:#f2f5fa;display:grid;place-items:center;font-size:19px;flex:none;overflow:hidden}
 .entrymain{flex:1;min-width:0}
-.entrymain b{font-size:14px}
-.entrymain small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
-.amount{font-weight:700;white-space:nowrap}
+.entrymain b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entrymain small{display:block;color:var(--muted);font-size:12px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amount{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.amt-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}
+.amt-mood{font-size:11px;color:var(--muted);white-space:nowrap;line-height:1}
 .expense{color:var(--ink)}
 .income{color:var(--green)}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
 .navin{width:520px;display:flex;justify-content:space-around;padding:9px 0 max(9px,env(safe-area-inset-bottom))}
-.nav button{background:none;color:#8b95a6;font-size:11px;padding:3px 18px}
+.nav button{background:none;color:#6b7688;font-size:12px;padding:3px 18px}
 .nav button span{display:block;font-size:20px;margin-bottom:3px}
 .nav button.active{color:var(--accent)}
-.fab{position:fixed;bottom:76px;right:max(22px,calc((100vw - 480px)/2));width:56px;height:56px;border-radius:19px;background:var(--accent);color:#fff;font-size:28px;box-shadow:0 8px 20px #315efb55;z-index:4;transition:transform .15s}
+.fab{position:fixed;bottom:76px;right:max(22px,calc((100vw - 480px)/2));width:56px;height:56px;border-radius:19px;background:var(--accent);color:#fff;font-size:28px;box-shadow:0 8px 20px #315efb55;z-index:8;transition:transform .15s}
 .fab:active{transform:scale(0.92)}
+.fab.menu-open{transform:rotate(45deg)}
+.fab.menu-open:active{transform:rotate(45deg) scale(0.92)}
 .screen{display:none}
 .screen.active{display:block}
 .field{margin:13px 0}
-.field label{display:block;color:#6e798c;font-size:12px;margin-bottom:7px}
+.field label{display:block;color:#4f5b71;font-size:13px;margin-bottom:7px}
 .field input[type=text],.field input[type=number],.field input[type=date],.field select,.field textarea{width:100%;border:1px solid #e7eaf0;background:#fafbfc;padding:12px;border-radius:11px;outline:none;color:var(--ink)}
 .primary{background:var(--accent);color:#fff;padding:13px 16px;border-radius:12px;font-weight:600;width:100%}
 .secondary{background:#f0f3f9;color:#34415a;padding:10px 13px;border-radius:10px}
@@ -148,13 +150,25 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
 .subpanel{grid-column:1/-1;margin-top:4px;background:#f8f9fd;border:1px solid #e9edf6;border-radius:15px;padding:13px 12px}
 .subhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px}
 .subcats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.subcats .cat{background:#fff;border:1px solid #e7eaf2;font-size:11px;padding:9px 2px}
+.subcats .cat{background:#fff;border:1px solid #e7eaf2;font-size:12px;padding:9px 2px}
 .subcats .cat span{font-size:18px}
 .subcats .cat.selected{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px #315efb22;background:#eef2ff;color:var(--accent);font-weight:600}
 .subcats .cat.dashed{border-style:dashed;border-color:#c9d2e6}
 .hidden{display:none!important}
-.empty{text-align:center;color:#9aa3b2;padding:28px 0;font-size:13px}
-.hint{font-size:12px;color:#8791a3;line-height:1.6}
+.empty{text-align:center;color:#6f7a8c;padding:28px 0;font-size:14px}
+.hint{font-size:13px;color:#5f6b7e;line-height:1.65}
+/* 可收起卡片 */
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;min-height:34px}
+.card-head b{font-size:16px}
+.collapse-btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px 7px 11px;border-radius:999px;background:#eef2ff;color:var(--accent);font-size:13px;font-weight:600;line-height:1;border:1px solid color-mix(in srgb,var(--accent) 24%,transparent);box-shadow:0 1px 3px rgba(23,32,51,.06);flex:none}
+.collapse-btn:active{transform:scale(.96)}
+.cb-chev{font-size:11px;transition:transform .22s var(--ease)}
+.card.collapsed .cb-chev{transform:rotate(-90deg)}
+body.theme-dark .collapse-btn{background:#22304d;border-color:rgba(155,182,255,.24);color:#9cb6ff}
+.card.collapsed .cm-body{display:none}
+.card.collapsed{padding-bottom:15px}
+.card.collapsed .card-head{opacity:.9}
+.cm-body{margin-top:8px}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
 .actions button,.actions .input-file-btn{flex:1;min-width:120px}
 .toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:#202b3e;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:10;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
@@ -166,10 +180,10 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
 .top-actions{display:flex;gap:6px;align-items:center}
 .theme-btn{background:rgba(255,255,255,0.1);color:var(--top-text);border:1px solid rgba(255,255,255,0.2);padding:6px 9px;border-radius:9px;font-size:12px;white-space:nowrap;transition:background .2s}
 .theme-btn:hover{background:rgba(255,255,255,0.2)}
-.theme-preview{width:100%;height:120px;border-radius:14px;background:#eef1f6;background-size:cover;background-position:center;margin:8px 0;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#9aa3b2;font-size:12px}
+.theme-preview{width:100%;height:120px;border-radius:14px;background:#eef1f6;background-size:cover;background-position:center;margin:8px 0;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:#6f7a8c;font-size:13px}
 .theme-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .theme-actions button,.theme-actions .input-file-btn{flex:1;min-width:110px}
-.opacity-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:#6e798c}
+.opacity-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:#4f5b71}
 .opacity-row input[type=range]{flex:1;accent-color:var(--accent)}
 .ocr-box{border:1.5px dashed #c9d2e6;border-radius:14px;padding:12px;text-align:center;background:#fafbfc}
 .ocr-box .preview{max-height:150px;overflow:hidden;border-radius:10px;margin-bottom:8px;display:none}
@@ -184,7 +198,7 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
 .ocr-parsed .parsed-item .p-row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}
 .ocr-parsed .parsed-item .p-row:last-child{margin-bottom:0}
 .ocr-parsed .parsed-item b{color:#172033}
-.ocr-parsed .parsed-item .p-type{font-size:11px;padding:1px 6px;border-radius:6px;background:#e6f0ff;color:var(--accent)}
+.ocr-parsed .parsed-item .p-type{font-size:12px;padding:2px 7px;border-radius:6px;background:#e6f0ff;color:var(--accent)}
 .ocr-parsed .parsed-item .p-type.income{background:#e6f7ef;color:var(--green)}
 .ocr-parsed .parsed-item .p-del{position:absolute;top:6px;right:8px;background:none;color:#a3acba;font-size:16px;line-height:1}
 .ocr-parsed .batch-actions{display:flex;gap:8px;margin-top:6px}
@@ -196,27 +210,27 @@ body, .card, .card b, .card .title, .card .muted, .card .entrymain b,
 .stat-card .big{font-size:22px;font-weight:700;margin:4px 0}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat-mini{background:#fff;border-radius:10px;padding:10px;border:1px solid #edf0f5}
-.stat-mini .label{font-size:11px;color:#8791a3}
+.stat-mini .label{font-size:12px;color:var(--muted)}
 .stat-mini .value{font-size:16px;font-weight:700;margin-top:3px}
 .cat-tree{margin-top:6px}
 .cat-tree .cat-item{background:#fff;border:1px solid #edf0f5;border-radius:10px;margin-bottom:8px;overflow:hidden}
 .cat-tree .cat-head{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;cursor:pointer;user-select:none}
 .cat-tree .cat-head:active{background:#fafbfc}
 .cat-tree .cat-head .cat-name{font-weight:600;font-size:13px;flex:1;display:flex;align-items:center;gap:6px}
-.cat-tree .cat-head .cat-name .arrow{font-size:10px;color:#9aa3b2;transition:transform .2s}
+.cat-tree .cat-head .cat-name .arrow{font-size:11px;color:#6b7688;transition:transform .2s}
 .cat-tree .cat-head .cat-name .arrow.open{transform:rotate(90deg)}
 .cat-tree .cat-head .cat-amount{font-weight:700;font-size:13px;color:var(--ink)}
-.cat-tree .cat-head .cat-pct{font-size:11px;color:#8791a3;margin-left:8px;min-width:36px;text-align:right}
+.cat-tree .cat-head .cat-pct{font-size:12px;color:var(--muted);margin-left:8px;min-width:36px;text-align:right}
 .cat-tree .cat-body{display:none;padding:0 12px 10px;border-top:1px solid #f2f4f8}
 .cat-tree .cat-body.open{display:block}
 .cat-tree .sub-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0 7px 16px;font-size:12px;border-bottom:1px dashed #f0f2f6}
 .cat-tree .sub-item:last-child{border-bottom:0}
 .cat-tree .sub-item .sub-name{color:#4c5870;flex:1;display:flex;align-items:center;gap:5px}
 .cat-tree .sub-item .sub-amount{font-weight:600;color:var(--ink)}
-.cat-tree .sub-item .sub-pct{font-size:11px;color:#8791a3;margin-left:6px;min-width:32px;text-align:right}
+.cat-tree .sub-item .sub-pct{font-size:12px;color:var(--muted);margin-left:6px;min-width:32px;text-align:right}
 .cat-tree .sub-item .bar-mini{width:60px;height:5px;background:#eef1f6;border-radius:4px;overflow:hidden;margin-left:6px;flex:none}
 .cat-tree .sub-item .bar-mini i{display:block;height:100%;background:#6e8bff;border-radius:4px}
-.empty-stat{text-align:center;color:#9aa3b2;padding:18px 0;font-size:12px}
+.empty-stat{text-align:center;color:#6f7a8c;padding:18px 0;font-size:13px}
 
 .color-pick{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
 .color-pick .swatch{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #ddd;cursor:pointer;flex:none}
@@ -263,18 +277,178 @@ body.mode-wallpaper .top .stat {
   background: rgba(0, 0, 0, 0.15) !important;
 }
 
+/* ===== 液态玻璃模式 ===== */
+body.mode-glass .card,
+body.mode-glass .stat-card {
+  background:
+    radial-gradient(120% 90% at var(--gx, 10%) var(--gy, -18%), rgba(var(--glass-rgb), calc(var(--glass-hi) + 0.12)) 0%, rgba(var(--glass-rgb), 0) 58%),
+    radial-gradient(80% 60% at 92% 108%, rgba(var(--glass-rgb), calc(var(--glass-hi) * 0.5)) 0%, rgba(var(--glass-rgb), 0) 60%),
+    linear-gradient(135deg, rgba(var(--glass-rgb), var(--glass-hi)) 0%, rgba(var(--glass-rgb), var(--glass-a)) 46%, rgba(var(--glass-rgb), var(--glass-lo)) 100%) !important;
+  border: 1px solid rgba(255,255,255,0.42);
+  box-shadow:
+    0 12px 32px rgba(15,23,42,0.16),
+    inset 0 1px 0 rgba(255,255,255,0.78),
+    inset 0 -1px 0 rgba(255,255,255,0.2);
+  /* 卡片内文字多，关掉卡片自身的背景模糊：避免安卓/无头渲染下文字被半透明层“冲淡”，同时更省电 */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: background .25s ease, box-shadow .25s ease;
+}
+body.mode-glass .nav {
+  background: rgba(var(--glass-rgb), 0.3);
+  border-top: 1px solid rgba(255,255,255,0.32);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+body.mode-glass .nav button { color: var(--ink); opacity: .72; }
+body.mode-glass .nav button.active { opacity: 1; }
+body.mode-glass.text-light .nav {
+  background: rgba(12,18,30,0.42);
+  border-top-color: rgba(255,255,255,0.18);
+}
+body.mode-glass .top {
+  background: var(--top-bg) !important;
+  background-image: linear-gradient(180deg, rgba(10,16,30,.46), rgba(10,16,30,.12)) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.26);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,0.16);
+  backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(170%);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 1.2)) saturate(170%);
+}
+body.mode-glass .top .stat {
+  border: 1px solid rgba(255,255,255,0.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.26);
+}
+body.mode-glass .stat-mini {
+  background: rgba(var(--glass-rgb), var(--glass-a)) !important;
+  border: 1px solid rgba(255,255,255,0.32);
+}
+body.mode-glass .q {
+  background: rgba(var(--glass-rgb), calc(var(--glass-a) + 0.04));
+  border: 1px solid rgba(255,255,255,0.38);
+  color: var(--ink);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+  backdrop-filter: blur(10px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px) saturate(160%);
+}
+body.mode-glass .tabs {
+  background: rgba(var(--glass-rgb), calc(var(--glass-a) * 0.7));
+  border: 1px solid rgba(255,255,255,0.34);
+}
+body.mode-glass .tabs button.active {
+  background: rgba(var(--glass-rgb), calc(var(--glass-a) + 0.42));
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(15,23,42,0.1), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+body.mode-glass .field input[type=text],
+body.mode-glass .field input[type=number],
+body.mode-glass .field input[type=date],
+body.mode-glass .field select,
+body.mode-glass .field textarea {
+  background: rgba(var(--glass-rgb), calc(var(--glass-a) + 0.08));
+  border: 1px solid rgba(255,255,255,0.45);
+  color: var(--ink);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body.mode-glass .search-box input,
+body.mode-glass .filter-row input,
+body.mode-glass .filter-row select,
+body.mode-glass .tag-btn,
+body.mode-glass .quick-dates button,
+body.mode-glass .icon-item,
+body.mode-glass .mood-item,
+body.mode-glass .calc-box,
+body.mode-glass .calc-display,
+body.mode-glass .calc-keys button,
+body.mode-glass .ocr-box,
+body.mode-glass .ocr-result,
+body.mode-glass .rank-card,
+body.mode-glass .cat-tree .cat-item,
+body.mode-glass .cat-tree .sub-item {
+  background: rgba(var(--glass-rgb), calc(var(--glass-a) + 0.06));
+  color: var(--ink);
+  border-color: rgba(255,255,255,0.3);
+}
+body.mode-glass .app::before {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.mode-glass { text-shadow: 0 1px 3px rgba(0,0,0,0.5), 0 0 10px rgba(0,0,0,0.18); }
+body.mode-glass.text-light { text-shadow: 0 1px 4px rgba(0,0,0,0.7), 0 0 12px rgba(0,0,0,0.3); }
+body.mode-glass:not(.text-light) { --muted: rgba(18,26,44,0.74); }
+body.mode-glass:not(.text-light) .sub-pct,
+body.mode-glass:not(.text-light) .entrymain small,
+body.mode-glass:not(.text-light) .hint,
+body.mode-glass:not(.text-light) .field label,
+body.mode-glass:not(.text-light) .opacity-row,
+body.mode-glass:not(.text-light) .stat-mini .label { color: rgba(18,26,44,0.82); }
+body.mode-glass:not(.text-light) .hint,
+body.mode-glass:not(.text-light) .field label,
+body.mode-glass:not(.text-light) .opacity-row { text-shadow: 0 1px 3px rgba(255,255,255,0.35); }
+
+/* ===== 字体自定义颜色 ===== */
+body.text-custom .q { color: var(--ink); }
+body.text-custom .tabs button { color: var(--muted); }
+body.text-custom .tabs button.active { color: var(--ink); }
+body.text-custom .tag-btn { color: var(--muted); }
+body.text-custom .quick-dates button { color: var(--ink); }
+
+/* 浅色文字自动配深色卡片，避免白字白底 */
+body.text-light { --line: rgba(255,255,255,0.14); }
+body.text-light .nav {
+  background: rgba(16,24,39,0.94);
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+body.text-light .nav button { color: #98a5b8; }
+body.text-light .nav button.active { color: var(--accent); }
+body.text-light .quick-select,
+body.text-light #recCat {
+  background: rgba(255,255,255,0.1) !important;
+  border-color: rgba(255,255,255,0.22) !important;
+  color: var(--ink) !important;
+}
+body.text-light:not(.mode-glass) .card { background: rgba(17,25,40,0.92) !important; }
+body.text-light:not(.mode-glass) .q { background: rgba(255,255,255,0.09); color: var(--ink); }
+body.text-light:not(.mode-glass) .tabs { background: rgba(255,255,255,0.08); }
+body.text-light:not(.mode-glass) .tabs button.active { background: rgba(255,255,255,0.18); color: var(--ink); }
+body.text-light:not(.mode-glass) .field input[type=text],
+body.text-light:not(.mode-glass) .field input[type=number],
+body.text-light:not(.mode-glass) .field input[type=date],
+body.text-light:not(.mode-glass) .field select,
+body.text-light:not(.mode-glass) .field textarea { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18); color: var(--ink); }
+body.text-light:not(.mode-glass) .stat-mini { background: rgba(255,255,255,0.07) !important; }
+body.text-light:not(.mode-glass) .cat-tree .cat-item,
+body.text-light:not(.mode-glass) .cat-tree .sub-item { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.12); }
+body.text-light:not(.mode-glass) .icon-item,
+body.text-light:not(.mode-glass) .mood-item,
+body.text-light:not(.mode-glass) .tag-btn,
+body.text-light:not(.mode-glass) .quick-dates button,
+body.text-light:not(.mode-glass) .search-box input,
+body.text-light:not(.mode-glass) .filter-row input,
+body.text-light:not(.mode-glass) .filter-row select,
+body.text-light:not(.mode-glass) .calc-box,
+body.text-light:not(.mode-glass) .calc-display,
+body.text-light:not(.mode-glass) .calc-keys button,
+body.text-light:not(.mode-glass) .ocr-box,
+body.text-light:not(.mode-glass) .ocr-result,
+body.text-light:not(.mode-glass) .rank-card {
+  background: rgba(255,255,255,0.08);
+  color: var(--ink);
+  border-color: rgba(255,255,255,0.15);
+}
+
 .filter-bar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .filter-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .filter-row input, .filter-row select {
   border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  padding: 8px 10px; border-radius: 8px; font-size: 12px; outline: none;
+  padding: 9px 10px; border-radius: 8px; font-size: 13px; outline: none;
 }
 .filter-row input[type=text] { flex: 1; min-width: 100px; }
 .filter-row input[type=number] { width: 80px; }
 .filter-row input[type=date] { width: 130px; }
 .filter-row .btn-clear {
   background: #f0f3f9; color: #34415a; padding: 8px 12px; border-radius: 8px;
-  font-size: 12px; cursor: pointer;
+  font-size: 13px; cursor: pointer;
 }
 
 .search-box { position: relative; display: flex; align-items: center; }
@@ -282,7 +456,7 @@ body.mode-wallpaper .top .stat {
 .search-box .clear-btn { position: absolute; right: 8px; background: #e0e6f0; color: #6e798c; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; padding: 0; }
 .quick-tags { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; padding-bottom: 4px; scrollbar-width: none; }
 .quick-tags::-webkit-scrollbar { display: none; }
-.tag-btn { white-space: nowrap; background: #f0f3f9; color: #6e798c; border: 1px solid transparent; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+.tag-btn { white-space: nowrap; background: #f0f3f9; color: #4f5b71; border: 1px solid transparent; padding: 7px 13px; border-radius: 8px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
 .tag-btn.active { background: #eef2ff; color: var(--accent); border-color: var(--accent); font-weight: 600; }
 
 .calc-box { display: none; background: #f8f9fd; border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-top: 8px; }
@@ -304,7 +478,7 @@ body.mode-wallpaper .top .stat {
 .recurring-item:last-child { border-bottom: 0; }
 .recurring-item .ri-main { flex: 1; }
 .recurring-item .ri-main b { font-size: 14px; }
-.recurring-item .ri-main small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.recurring-item .ri-main small { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
 .recurring-item .ri-amount { font-weight: 700; margin-right: 10px; }
 .recurring-item .ri-del { background: none; color: #a3acba; font-size: 18px; cursor: pointer; padding: 4px; }
 
@@ -331,13 +505,13 @@ body.mode-wallpaper .top .stat {
 .mood-selector { display: flex; gap: 10px; overflow-x: auto; padding: 5px 0; }
 .mood-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 24px; cursor: pointer; padding: 8px 12px; background: #f5f7fb; border-radius: 12px; transition: all 0.2s; border: 2px solid transparent; flex-shrink: 0; }
 .mood-item.selected { border-color: var(--accent); background: #eef2ff; transform: scale(1.05); }
-.mood-item span { font-size: 11px; color: #6e798c; }
+.mood-item span { font-size: 12px; color: #55617a; }
 
 /* 抠门指数卡片 */
 .rank-card { background: linear-gradient(135deg, #fff, #f4f6fa); border-radius: 14px; padding: 15px; text-align: center; margin-bottom: 12px; border: 1px solid #eef1f8; }
 .rank-badge { font-size: 40px; margin-bottom: 5px; }
 .rank-title { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
-.rank-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.rank-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
 
 /* 图标管理列表 */
 .icon-manage-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
@@ -345,14 +519,368 @@ body.mode-wallpaper .top .stat {
 .icon-manage-item .im-left { display: flex; align-items: center; gap: 8px; flex: 1; }
 .icon-manage-item .im-icon { width: 36px; height: 36px; border-radius: 8px; background: #f0f3f9; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; }
 .icon-manage-item .im-name { color: var(--ink); font-weight: 600; }
-.icon-manage-item .im-btn { background: #eef2ff; color: var(--accent); border: none; padding: 4px 8px; border-radius: 6px; font-size: 11px; cursor: pointer; }
+.icon-manage-item .im-btn { background: #eef2ff; color: var(--accent); border: none; padding: 5px 9px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+.cat-budget-input{ flex:1; padding:7px 8px; border-radius:8px; border:1px solid #e2e7f0; background:#fafbfc; color:var(--ink); font-size:13px; outline:none; min-width:0; }
+
+/* ================= 本轮新增样式 ================= */
+
+/* 等宽数字 */
+.balance,.stat b,.amount,.value,.cat-amount,.sub-amount,#budgetSpent,.kp-eq,.kp-expr,
+.stat-mini .value,#budgetDaily{
+  font-variant-numeric: tabular-nums; font-feature-settings:"tnum" 1;
+}
+
+/* 卡片入场 + 按压 */
+@keyframes cardIn{ from{opacity:0;transform:translateY(10px) scale(.994)} to{opacity:1;transform:translateY(0) scale(1)} }
+.card,.stat-card{ animation: cardIn .46s cubic-bezier(.2,.9,.3,1) backwards; }
+.card{ transition: transform .18s cubic-bezier(.2,.9,.3,1), box-shadow .2s ease, background .25s ease; }
+.card:active{ transform: scale(.985); box-shadow: 0 2px 10px rgba(23,32,51,.08); }
+.stat-mini,.q,.cat,.tpl-item,.preset-tile{ transition: transform .14s cubic-bezier(.2,.9,.3,1), background .2s; }
+.stat-mini:active,.cat:active,.tpl-item:active,.preset-tile:active{ transform: scale(.97); }
+
+/* 玻璃高光跟随指针 */
+body.mode-glass .card,
+body.mode-glass .stat-card{
+  --gx: 10%; --gy: -18%;
+}
+
+/* 底部弹层（键盘 / 模板共用） */
+.sheet-mask{
+  position: fixed; inset: 0; z-index: 22; display: flex; align-items: flex-end;
+  background: rgba(16,24,39,.42); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  opacity: 0; pointer-events: none; transition: opacity .22s ease;
+}
+.sheet-mask.show{ opacity: 1; pointer-events: auto; }
+.sheet{
+  width: 100%; max-width: 520px; margin: 0 auto; background: #fff;
+  border-radius: 24px 24px 0 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom));
+  box-shadow: 0 -14px 44px rgba(15,23,42,.26);
+  transform: translateY(16px); transition: transform .26s cubic-bezier(.2,.9,.3,1);
+  max-height: 88dvh; overflow: auto;
+}
+.sheet-mask.show .sheet{ transform: translateY(0); }
+body.text-light .sheet{ background: rgba(17,25,40,.97); color: #eef2f8; }
+
+/* 键盘 */
+.kp-top{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; margin-bottom:12px; }
+.kp-left{ display:flex; flex-direction:column; align-items:flex-start; gap:4px; min-width:0; }
+.kp-right{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; flex:none; }
+.kp-mini-row{ display:flex; gap:7px; }
+.kp-mini-row button{
+  width:42px; height:30px; border-radius:9px; background:#eceff5; color:#6e798c; font-size:14px;
+}
+.kp-mini-row button:active{ background:#e1e6f0; }
+.kp-label{ font-size:12px; color:var(--muted); }
+.kp-expr{ font-size:17px; font-weight:600; color:var(--ink); min-height:22px; max-height:48px; overflow:auto; word-break:break-all; }
+.kp-eq{ font-size:27px; font-weight:800; color:var(--ink); text-align:right; line-height:1.1; }
+.kp-done{ background: var(--accent); color:#fff; border-radius:13px; padding:11px 18px; font-weight:700; font-size:14px; box-shadow:0 6px 16px rgba(49,94,251,.32); }
+.kp-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:9px; }
+.kp-grid button{
+  height:54px; border-radius:15px; background:#f1f4fa; color:var(--ink);
+  font-size:21px; font-weight:600; font-variant-numeric: tabular-nums;
+}
+.kp-grid button:active{ transform: scale(.95); background:#e3e9f4; }
+.kp-grid .op{ background:#e9eefb; color:var(--accent); }
+.kp-grid .fn{ background:#eceff5; color:#6e798c; font-size:17px; }
+.kp-grid .eq{ background: var(--accent); color:#fff; }
+body.text-light .kp-grid button{ background:#1e2a40; color:#eef2f8; }
+body.text-light .kp-grid .op{ background:#243352; color:#9cb6ff; }
+body.text-light .kp-grid .fn{ background:#1a2436; color:#9aa6ba; }
+body.theme-dark .kp-mini-row button{ background:#1e2a40; color:#9aa6ba; }
+
+/* 一句话记账 */
+.oneline{
+  display:flex; gap:8px; align-items:center; background:#f7f9fd;
+  border:1px solid #e2e8f2; border-radius:14px; padding:5px 5px 5px 13px;
+}
+.oneline input{ flex:1; min-width:0; border:0; background:none; outline:none; font-size:14px; color:var(--ink); padding:9px 0; }
+.oneline .ol-btn{ background:var(--accent); color:#fff; border-radius:11px; padding:10px 15px; font-size:13px; font-weight:700; flex:none; }
+body.text-light .oneline{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16); }
+
+/* 模板快记 */
+.tpl-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tpl-item{
+  display:flex; align-items:center; gap:11px; padding:12px; border-radius:15px;
+  background:#f4f7fc; text-align:left; color:var(--ink); border:1px solid rgba(23,32,51,.06);
+}
+.tpl-item .ti-ico{ font-size:23px; line-height:1; }
+.tpl-item .ti-main{ min-width:0; }
+.tpl-item b{ display:block; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tpl-item small{ font-size:12px; color:var(--muted); }
+body.text-light .tpl-item{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.14); }
+
+/* 热力图 */
+.heat-wrap{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:12px; }
+.heat-dow{ font-size:11.5px; color:var(--muted); text-align:center; padding-bottom:3px; }
+.heat-cell{
+  aspect-ratio:1/1; border-radius:9px; display:flex; flex-direction:column;
+  align-items:center; justify-content:center; font-size:11.5px; line-height:1.15;
+  cursor:pointer; color:var(--muted); background:rgba(127,140,163,.1); transition:transform .12s;
+}
+.heat-cell:active{ transform:scale(.94); }
+.heat-cell .hc-day{ font-weight:600; }
+.heat-cell .hc-amt{ font-size:10.5px; opacity:1; font-variant-numeric:tabular-nums; }
+.heat-cell.empty-cell{ background:transparent; cursor:default; }
+.heat-cell.today{ outline:2px solid var(--accent); outline-offset:-2px; }
+
+/* 图表通用 */
+.chart-box{ width:100%; margin-top:12px; }
+.chart-svg{ width:100%; display:block; }
+.legend{ display:flex; flex-wrap:wrap; gap:7px 14px; margin-top:12px; font-size:13px; color:var(--muted); }
+.legend .lg{ display:flex; align-items:center; gap:6px; }
+.legend .lg i{ width:9px; height:9px; border-radius:3px; flex:none; }
+.legend .lg b{ color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+.trend-tabs{ display:inline-flex; gap:5px; }
+.trend-tabs button{ padding:5px 11px; border-radius:8px; background:#f1f4fa; font-size:12px; color:#55617a; }
+.trend-tabs button.active{ background:var(--accent); color:#fff; font-weight:600; }
+body.text-light .trend-tabs button{ background:rgba(255,255,255,.12); color:#dbe2ec; }
+
+/* 环比标签 */
+.delta-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px; }
+.delta-row:last-child{ border-bottom:0; }
+.delta-up{ color:var(--red); font-weight:700; }
+.delta-down{ color:var(--green); font-weight:700; }
+.delta-flat{ color:var(--muted); }
+
+/* 主题预设 */
+.preset-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+.preset-tile{ border-radius:14px; padding:9px; border:1px solid rgba(23,32,51,.08); cursor:pointer; background:rgba(255,255,255,.7); }
+.preset-tile .pv{ height:32px; border-radius:10px; margin-bottom:7px; }
+.preset-tile b{ font-size:13px; }
+.preset-tile.active{ outline:2px solid var(--accent); outline-offset:1px; }
+body.text-light .preset-tile{ background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.16); }
+
+/* 深色主题覆盖（跟随系统 / 深空预设） */
+body.theme-dark{ --line:#26314a; }
+body.theme-dark .card{ background: rgba(28,36,54,var(--card-alpha)) !important; }
+body.theme-dark .q,body.theme-dark .stat-mini,body.theme-dark .tabs,body.theme-dark .cat{ background:#1a2437; color:#cfd8e6; }
+body.theme-dark .cat.selected{ background:#22304d; }
+body.theme-dark .tabs button.active{ background:#2a3852; color:#eef2f8; }
+body.theme-dark .field input[type=text],body.theme-dark .field input[type=number],
+body.theme-dark .field input[type=date],body.theme-dark .field select,body.theme-dark .field textarea,
+body.theme-dark .quick-select,body.theme-dark #recCat{
+  background:#162032; border-color:#2b3a52; color:#e8edf5;
+}
+body.theme-dark .nav{ background:#121a2a; }
+body.theme-dark .nav button{ color:#8492a8; }
+body.theme-dark .secondary{ background:#1e2a40; color:#cfd8e6; }
+body.theme-dark .search-box,body.theme-dark .search-box input{ background:#162032; color:#e8edf5; }
+body.theme-dark .stat-card{ background:#182233; border-color:#243248; }
+body.theme-dark .empty,body.theme-dark .empty-stat{ color:#7b8799; }
+body.theme-dark .theme-preview{ background:#162032; border-color:#2b3a52; }
+body.theme-dark .field label,body.theme-dark .opacity-row,body.theme-dark .hint{ color:#9aa6ba; }
+body.theme-dark .tabs button{ color:#8492a8; }
+body.theme-dark .entrymain small{ color:#9aa6ba; }
+body.theme-dark .input-file-btn,body.theme-dark .input-file-btn::file-selector-button{ background:#1e2a40; color:#cfd8e6; }
+body.theme-dark .ocr-box{ background:#162032; border-color:#2b3a52; }
+body.theme-dark .wallpaper-thumb{ border-color:#2b3a52; }
+body.theme-dark .barrow .bar,body.theme-dark .budgetbar{ background:#22304a; }
+body.theme-dark .rank-card{ background:#182233; border-color:#243248; }
+body.theme-dark .cat-tree .cat-item,body.theme-dark .cat-tree .sub-item{ background:#182233; border-color:#243248; }
+body.theme-dark .field label,body.theme-dark .opacity-row{ color:#b4bfd0; }
+body.theme-dark .secondary,body.theme-dark .btn-clear,body.theme-dark .quick-dates button,body.theme-dark .tag-btn{ background:#1e2a40; color:#cfd8e6; }
+body.theme-dark .tag-btn.active{ background:#22304d; color:#9cb6ff; border-color:var(--accent); }
+body.theme-dark .cat-budget-input{ background:#162032; border-color:#2b3a52; color:#e8edf5; }
+body.theme-dark .ocr-parsed .parsed-item{ background:#16281f; border-color:#23503a; color:#cfe3d8; }
+body.theme-dark .ocr-result{ background:#162032; color:#cfd8e6; }
+
+/* ================= 视觉升级层 ================= */
+:root{
+  --font-sans:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei UI","Microsoft YaHei","SimHei","黑体","Heiti SC",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.22,.8,.28,1);
+  --hair:rgba(23,32,51,.055);
+  --shadow-sm:0 1px 2px rgba(23,32,51,.05),0 6px 18px rgba(23,32,51,.045);
+  --shadow-md:0 2px 8px rgba(23,32,51,.06),0 16px 38px rgba(23,32,51,.08);
+}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:var(--font-sans);letter-spacing:.01em;overscroll-behavior-y:contain}
+button,input,select,textarea{font-family:inherit}
+*{-webkit-tap-highlight-color:transparent}
+
+/* 卡片：更柔的圆角、极细描边、分层阴影 */
+.card{padding:18px;border-radius:20px;border:1px solid var(--hair);box-shadow:var(--shadow-sm)}
+body.theme-dark .card{border-color:rgba(255,255,255,.055)}
+.title{font-size:16.5px;letter-spacing:.2px}
+.brand{letter-spacing:.6px}
+
+/* 按钮：统一缓动、按压回弹、主按钮高光 */
+button{transition:transform .16s var(--ease),background-color .2s var(--ease),box-shadow .2s var(--ease),color .2s var(--ease),opacity .2s}
+button:active{transform:scale(.972)}
+.primary{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 86%,#fff),var(--accent));
+  box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.primary:active{box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 26%,transparent)}
+.secondary{border:1px solid var(--hair);transition:background .2s,transform .16s var(--ease)}
+.secondary:active{background:#e6ebf4}
+
+/* 输入聚焦反馈 */
+.field input,.field select,.field textarea,.search-box input,.cat-budget-input,.oneline input{
+  transition:border-color .18s var(--ease),box-shadow .18s var(--ease),background .18s;
+}
+.field input:focus,.field select:focus,.field textarea:focus,.search-box input:focus,.cat-budget-input:focus{
+  border-color:var(--accent)!important;background:#fff;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 15%,transparent);
+}
+body.theme-dark .field input:focus,body.theme-dark .field select:focus,body.theme-dark .cat-budget-input:focus{background:#162032}
+
+/* 底部导航：上浮阴影 + 图标微弹 */
+.nav{border-top:1px solid var(--line);box-shadow:0 -6px 26px rgba(15,23,42,.07)}
+.nav button{border-radius:10px;transition:color .2s var(--ease),transform .2s var(--ease)}
+.nav button span{transition:transform .22s var(--ease)}
+.nav button.active span{transform:translateY(-1px) scale(1.05)}
+
+/* 顶部：一层柔和光泽，数字更挺 */
+.top{background-image:radial-gradient(130% 115% at 100% -12%,rgba(255,255,255,.16),rgba(255,255,255,0) 60%)}
+.stat{border-radius:16px;border:1px solid rgba(255,255,255,.1)}
+.balance{letter-spacing:.6px}
+
+/* 分段控件与标签 */
+.tabs{box-shadow:inset 0 1px 2px rgba(23,32,51,.045)}
+.tabs button.active{box-shadow:0 2px 8px rgba(23,32,51,.08),0 1px 1px rgba(23,32,51,.04)}
+.q{border-radius:14px}
+.cat{border-radius:13px}
+
+/* 桌面端悬停才有浮起，触屏不触发 */
+@media (hover:hover) and (pointer:fine){
+  .card{transition:transform .24s var(--ease),box-shadow .24s var(--ease),background .25s}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+  .card:active{transform:scale(.988);box-shadow:var(--shadow-sm)}
+  .q:hover,.cat:hover,.tpl-item:hover,.tag-btn:hover{background:#e9eff9}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+/* 页面切换的轻推移过渡 */
+@keyframes screenIn{ from{opacity:.6;transform:translateY(7px)} to{opacity:1;transform:none} }
+.screen.active{ animation:screenIn .28s var(--ease) both }
+
+/* 小色块质感 */
+.q{background:linear-gradient(180deg,#f8fafd,#f1f5fb)}
+.cat{background:linear-gradient(180deg,#f8fafd,#f2f5fb)}
+.cat.selected{background:linear-gradient(180deg,#f3f6ff,#e9efff)}
+.tpl-item{background:linear-gradient(180deg,#f6f9fe,#f0f4fb)}
+.stat-mini{box-shadow:0 1px 2px rgba(23,32,51,.04)}
+
+/* 外观卡 */
+.appearance-preview{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;margin-top:12px;background:var(--card);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--card)),var(--card) 62%);border:1px solid var(--hair);transition:background .25s}
+.ap-dot{width:24px;height:24px;border-radius:9px;background:var(--accent);flex:none;box-shadow:0 3px 8px rgba(23,32,51,.14);transition:background .25s}
+.ap-text b{display:block;font-size:15px;color:var(--ink);letter-spacing:.2px}
+.ap-text span{font-size:12.5px;color:var(--muted)}
+.app-section-label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.08em;margin:16px 0 2px}
+.switch{position:relative;width:46px;height:26px;padding:0;border-radius:99px;background:#dbe2ee;flex:none;transition:background .22s var(--ease)}
+.switch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .22s var(--ease)}
+.switch.on{background:var(--accent)}
+.switch.on i{transform:translateX(20px)}
+.switch.noimg{opacity:.45}
+body.theme-dark .switch{background:#2a3852}
+body.theme-dark .switch.on{background:var(--accent)}
+body.theme-dark .preset-tile{background:rgba(30,42,64,.78);border-color:rgba(255,255,255,.08)}
+body.theme-dark .preset-tile b{color:#dbe4f0}
+body.theme-dark .appearance-preview{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 14%,#1c2436),#1c2436 62%);border-color:rgba(255,255,255,.06)}
+body.text-light .appearance-preview{background:rgba(16,23,36,.55);border-color:rgba(255,255,255,.12)}
+.app-adv-head{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);cursor:pointer;user-select:none;font-size:13px;font-weight:600;color:var(--muted)}
+.app-adv-head .cb-chev{transition:transform .22s var(--ease)}
+.app-adv-head.open .cb-chev{transform:rotate(180deg)}.tone-row{display:flex;gap:8px}
+.tone-row button{flex:1;padding:9px;border-radius:10px;background:#f0f3f9;color:#4f5b71;font-size:13px;border:1px solid transparent;transition:.2s}
+.tone-row button.active{background:#eef2ff;color:var(--accent);border-color:var(--accent);font-weight:600}
+body.theme-dark .tone-row button{background:#1e2a40;color:#aeb9ca}
+body.theme-dark .tone-row button.active{background:#22304d;color:#9cb6ff}
+
+/* ================= 日分组 / 左滑删除 ================= */
+.day-group{position:relative}
+.day-head{
+  position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;
+  padding:9px 2px 7px;margin-bottom:2px;
+  background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.day-date{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:.3px}
+.day-sum{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.swipe-wrap{position:relative;overflow:hidden;border-radius:8px}
+.swipe-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:26px;background:linear-gradient(90deg,#e0555c,#d94a52);color:#fff;font-size:13px;font-weight:700;opacity:0;transition:opacity .18s}
+.swipe-wrap.swiping .swipe-bg{opacity:1}
+.swipe-content{position:relative;z-index:1;background:var(--card);border-radius:8px;transition:transform .24s var(--ease)}
+body.mode-glass .swipe-content,body.mode-wallpaper .swipe-content{background:transparent}
+body.mode-glass .day-head,body.mode-wallpaper .day-head{position:static;background:none;backdrop-filter:none;border-bottom:1px dashed var(--line)}
+
+/* ================= 空状态 ================= */
+.empty-state{display:flex;flex-direction:column;align-items:center;gap:7px;padding:20px 10px 16px;text-align:center}
+.es-art svg{width:104px;height:84px;display:block;margin-bottom:0}
+.empty-state b{font-size:15px;color:var(--ink)}
+.empty-state p{margin:0;font-size:13px;color:var(--muted);line-height:1.6;max-width:240px}
+
+/* ================= 首次引导 ================= */
+.onboard-mask{position:fixed;inset:0;z-index:24;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(12,18,30,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.onboard-card{width:100%;max-width:330px;background:var(--card);border-radius:24px;padding:26px 22px 20px;text-align:center;box-shadow:0 20px 50px rgba(10,16,28,.3);animation:slideUp .32s var(--ease)}
+.ob-art svg{width:96px;height:96px;display:block;margin:0 auto 10px}
+.onboard-card b{font-size:19px;color:var(--ink);display:block;margin-bottom:8px}
+.onboard-card p{margin:0 0 16px;font-size:13.5px;line-height:1.7;color:var(--muted);min-height:66px}
+.ob-dots{display:flex;justify-content:center;gap:6px;margin-bottom:16px}
+.ob-dots i{width:6px;height:6px;border-radius:99px;background:var(--line);transition:.2s}
+.ob-dots i.on{width:18px;background:var(--accent)}
+.ob-actions{display:flex;gap:9px}
+.ob-actions button{flex:1}
+.onboard-card .secondary{background:#f0f3f9}
+body.theme-dark .onboard-card .secondary{background:#1e2a40;color:#cfd8e6}
+
+/* ================= 悬浮多动作菜单 ================= */
+.fab-menu{position:fixed;bottom:142px;right:max(22px,calc((100vw - 480px)/2));display:flex;flex-direction:column;gap:8px;z-index:7;animation:fadeIn .18s var(--ease)}
+.fab-menu button{display:flex;align-items:center;gap:9px;background:var(--card);color:var(--ink);padding:9px 15px 9px 11px;border-radius:14px;box-shadow:0 8px 22px rgba(15,23,42,.16);font-size:13px;font-weight:600;border:1px solid var(--hair)}
+.fab-menu button span{font-size:17px;line-height:1}
+.fab-menu button:active{transform:scale(.96)}
+.fab-backdrop{position:fixed;inset:0;z-index:6;background:rgba(12,18,30,.16);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:fadeIn .18s var(--ease)}
+
+/* ================= 月度小结 ================= */
+.report-card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--card)),var(--card) 62%)}
+.report-card h4 .report-save{background:var(--accent);color:#fff;font-size:12px;font-weight:600;padding:6px 11px;border-radius:9px;box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 28%,transparent)}
+.report-main{font-size:15px;line-height:1.75;color:var(--ink)}
+.report-main .rm-big{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.report-main .rm-line{color:var(--muted);font-size:13px}
+.report-main .up{color:var(--red)}
+.report-main .down{color:var(--green)}
+body.theme-dark .stat-mini{border-color:#25324a}
+body.theme-dark .day-head{border-bottom-color:#25324a}
+body.mode-glass:not(.text-light) .card *,
+body.mode-glass:not(.text-light) .stat-card *,
+body.mode-glass:not(.text-light) .fab-menu *,
+body.mode-glass:not(.text-light) .onboard-card *{text-shadow:none}
+/* 玻璃模式文字固色：避免半透明层叠加后粗体/大字号被“冲淡” */
+body.mode-glass:not(.text-light) .card b,
+body.mode-glass:not(.text-light) .stat-card b,
+body.mode-glass:not(.text-light) .stat-card h4,
+body.mode-glass:not(.text-light) .q,
+body.mode-glass:not(.text-light) .nav button,
+body.mode-glass:not(.text-light) .day-date,
+body.mode-glass:not(.text-light) .amount:not(.income),
+body.mode-glass:not(.text-light) .rm-big,
+body.mode-glass:not(.text-light) .report-main{color:#172033 !important;-webkit-text-fill-color:#172033}
+body.modal-open .nav,body.modal-open .fab{display:none}
+#records.empty-mode #recordsFilterCard,#records.empty-mode #recordsListCard>.tabs{display:none}
+body.theme-dark .report-card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,#182233),#182233 62%)}
+body.theme-dark .sheet{background:#151e2e;color:#e8edf5;box-shadow:0 -14px 44px rgba(0,0,0,.5)}
+body.theme-dark .sheet .row b{color:#eef2f8}
+body.theme-dark .sheet .hint{color:#9aa6ba}
+body.theme-dark .modal-content{background:#151e2e !important;color:#e8edf5}
+body.theme-dark .modal-content label{color:#9aa6ba}
+body.theme-dark .oneline{background:#1a2437;border-color:#2a3548}
+body.theme-dark .oneline input{color:#e8edf5}
+body.theme-dark .mood-item{background:#1a2437;color:#dfe7f2;border-color:#2a3548}
+body.theme-dark .recording-btn{background:#1a2437;color:#e8edf5}
+body.theme-dark .mood-item.active{background:#22314a;color:#fff;border-color:var(--accent)}
+body.theme-dark .modal-content .tabs{background:#1a2437}
+body.theme-dark .modal-content .tabs button{color:#cfd8e6}
+body.theme-dark .modal-content .tabs button.active{background:#2a3850;color:#fff}
+body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
 </style>
 </head>
 <body>
 <div class="app">
 <section class="top">
  <div class="topline">
-   <div class="brand">简账 <span style="font-size:11px;color:var(--top-label);font-weight:400">· 旗舰版</span></div>
+   <div class="brand">简账 <span style="font-size:12px;color:var(--top-label);font-weight:400">· 旗舰版</span></div>
    <div class="top-actions">
      <button class="theme-btn" onclick="openThemePicker()">🖼 主题</button>
      <input id="month" class="monthpick" type="month">
@@ -367,18 +895,20 @@ body.mode-wallpaper .top .stat {
 </section>
 <main class="content">
 <section id="home" class="screen active">
- <div class="card">
+ <div id="homeEmpty" class="hidden"></div>
+ <div class="card" id="homeBudgetCard">
    <div class="row"><div class="title">本月总预算</div><button class="muted" style="background:none" onclick="show('settings')">设置预算 ›</button></div>
    <div class="row" style="margin-top:13px"><b id="budgetSpent">¥0.00</b><span class="muted" id="budgetTotal">预算 ¥0.00</span></div>
    <div class="budgetbar"><i id="budgetFill"></i></div>
    <div class="row"><span class="muted" id="budgetRemain">尚未设置预算</span><span class="muted" id="budgetPct">0%</span></div>
+   <div id="budgetInsight"></div>
    <div id="categoryBudgets" style="margin-top:12px; border-top:1px dashed var(--line); padding-top:10px;"></div>
  </div>
- <div class="card">
+ <div class="card" id="homeQuickCard">
    <div class="title">快捷记账</div>
    <div class="quick" id="quickGrid"></div>
  </div>
- <div class="card">
+ <div class="card" id="homeRecentCard">
    <div class="row"><div class="title">最近账单</div><button class="muted" style="background:none" onclick="show('records')">全部 ›</button></div>
    <div id="recent"></div>
  </div>
@@ -390,7 +920,7 @@ body.mode-wallpaper .top .stat {
    <span class="muted" id="recordCount"></span>
  </div>
  
- <div class="card" style="padding: 12px;">
+ <div class="card" id="recordsFilterCard" style="padding: 12px;">
    <div class="search-box">
      <input type="text" id="searchKeyword" placeholder="搜索备注、分类，或直接输入金额（如 50）…" oninput="smartSearch(this.value)">
      <button class="clear-btn" onclick="clearSearch()">✕</button>
@@ -414,7 +944,7 @@ body.mode-wallpaper .top .stat {
    <button class="secondary" style="width:100%;margin-top:8px;font-size:12px;" onclick="toggleAdvancedFilter()">高级筛选</button>
  </div>
 
- <div class="card" style="padding-top:0;">
+ <div class="card" id="recordsListCard" style="padding-top:0;">
    <div class="tabs" style="margin-top: 10px; margin-bottom: 10px;">
      <button class="active" onclick="filterRecords('全部',this)">全部</button>
      <button onclick="filterRecords('支出',this)">支出</button>
@@ -433,6 +963,10 @@ body.mode-wallpaper .top .stat {
  </div>
 
  <div id="statMonthPanel">
+   <div class="stat-card report-card">
+     <h4><span>本月小结 <span class="muted" id="reportMonth"></span></span><button class="report-save" onclick="saveMonthPoster()">保存月报</button></h4>
+     <div class="report-main" id="reportText"></div>
+   </div>
    <div class="stat-card">
      <h4>收支概览 <span class="muted" id="statMonth"></span></h4>
      <div class="stat-grid">
@@ -455,12 +989,20 @@ body.mode-wallpaper .top .stat {
    </div>
 
    <div class="stat-card">
-     <h4>支出分类占比</h4>
-     <div class="chart-container"><canvas id="pieChart"></canvas></div>
+     <h4>支出热力图 <span class="muted" id="heatHint">点击格子看当天账单</span></h4>
+     <div id="heatmap" class="heat-wrap"></div>
+     <div class="legend" id="heatLegend"></div>
+   </div>
+
+   <div class="stat-card">
+     <h4>支出分类占比 <span class="muted" id="donutHint"></span></h4>
+     <div class="chart-box" id="donutBox"></div>
+     <div class="legend" id="donutLegend"></div>
    </div>
    <div class="stat-card">
-     <h4>近 7 天支出趋势</h4>
-     <div class="chart-container"><canvas id="lineChart"></canvas></div>
+     <h4>支出趋势 <span class="trend-tabs"><button class="active" onclick="setTrendRange(7,this)">近7天</button><button onclick="setTrendRange(30,this)">近30天</button></span></h4>
+     <div class="chart-box" id="trendBox"></div>
+     <div class="muted" id="trendHint" style="margin-top:8px"></div>
    </div>
    <div class="stat-card">
      <h4>支出分类明细 <span class="muted" id="expenseCatHint">点击展开</span></h4>
@@ -484,7 +1026,7 @@ body.mode-wallpaper .top .stat {
    </div>
    <div class="stat-card">
      <h4>全年各月支出趋势</h4>
-     <div class="chart-container" style="height: 220px;"><canvas id="yearBarChart"></canvas></div>
+     <div class="chart-box" id="yearBarBox" style="height:200px;"></div>
    </div>
    <div class="stat-card">
      <h4>年度一级分类排行</h4>
@@ -493,51 +1035,110 @@ body.mode-wallpaper .top .stat {
  </div>
 </section>
 <section id="settings" class="screen">
- <div class="title" style="margin:4px 0 13px">预算·数据·主题</div>
+ <div class="title" style="margin:4px 0 13px">预算·数据·外观</div>
 
- <div class="card">
-   <b>🖼 图片主题与背景模式</b>
-   <p class="hint">选择本地图片作为背景。支持多张壁纸相册与自定义模糊。</p>
-   
+ <div class="card" id="appearanceCard">
+   <div class="row">
+     <b>🎨 外观</b>
+     <span class="hint" style="margin:0" id="appearanceSummary">靛蓝 · 浅色</span>
+   </div>
+
+   <div class="appearance-preview">
+     <div class="ap-dot" id="apDot"></div>
+     <div class="ap-text">
+       <b id="apTitle">简账 Aa 记账</b>
+       <span id="apSub">示例文字 · ¥1,234.00</span>
+     </div>
+   </div>
+
+   <div class="app-section-label">配色方案</div>
+   <div class="preset-grid" id="presetGrid"></div>
+   <div class="row" style="margin-top:10px">
+     <span class="hint" style="margin:0">跟随系统深浅色</span>
+     <button class="secondary" id="autoDarkBtn" style="padding:6px 12px" onclick="toggleAutoDark()">开</button>
+   </div>
+
+   <div class="app-section-label">壁纸与玻璃</div>
    <div class="wallpaper-gallery" id="wallpaperGallery"></div>
-
-   <div class="theme-actions" style="margin-top:10px;">
+   <div class="theme-actions" style="margin-top:8px;">
      <input type="file" id="themeFile" class="input-file-btn" accept="image/*" value="添加壁纸" onchange="applyThemeFromFile(this)">
      <button class="secondary" onclick="removeTheme()">移除当前</button>
    </div>
-   
-   <div class="opacity-row" style="margin-top:12px;">
-     <span>覆盖层</span>
-     <input type="range" id="overlayRange" min="0.00" max="0.95" step="0.01" value="0.85" oninput="setOverlay(this.value)">
-     <span id="overlayVal">85%</span>
-   </div>
-   <div class="field" style="margin-top:8px">
-     <label>背景模糊（壁纸优先/清晰模式生效）</label>
-     <input type="range" id="blurRange" min="0" max="20" step="1" value="0" oninput="setBlur(this.value)">
-     <span id="blurVal" class="muted">0px</span>
-   </div>
-   <div class="field" style="margin-top:12px">
-     <label>背景模式</label>
-     <div class="mode-row">
-       <button id="modeDefault" class="secondary" onclick="setBgMode('default')">柔和模式</button>
-       <button id="modeClear" class="secondary" onclick="setBgMode('clear')">清晰模式</button>
-       <button id="modeWallpaper" class="secondary" onclick="setBgMode('wallpaper')">壁纸优先</button>
+   <div class="row" style="margin-top:14px">
+     <div style="min-width:0">
+       <b style="font-size:14px">液态玻璃</b>
+       <div class="hint" style="margin:3px 0 0">壁纸完整透出，只有卡片自带磨砂</div>
      </div>
+     <button type="button" class="switch" id="glassSwitch" aria-pressed="false" onclick="toggleGlass()"><i></i></button>
    </div>
-   <div class="field">
-     <label>主题色</label>
-     <div class="color-pick" id="accentSwatches"></div>
+   <div class="opacity-row hidden" id="glassAlphaRow">
+     <span>卡片浓度</span>
+     <input type="range" id="glassAlphaRange" min="0.02" max="0.45" step="0.01" value="0.18" oninput="setGlassAlpha(this.value)">
+     <span id="glassAlphaVal">18%</span>
    </div>
-   <div class="field">
-     <label>页面背景色</label>
-     <div class="color-pick" id="bgSwatches"></div>
+
+   <div class="app-adv-head" id="appAdvHead" onclick="toggleAppearanceAdvanced()">
+     <span>高级自定义</span>
+     <button type="button" class="collapse-btn" aria-expanded="false" id="appAdvBtn">
+       <span class="cb-chev" id="appAdvChev">▾</span><span id="appAdvText">展开</span>
+     </button>
+   </div>
+   <div class="hidden" id="appearanceAdvanced">
+     <div class="field" style="margin-top:12px">
+       <label>背景模式</label>
+       <div class="mode-row">
+         <button id="modeDefault" class="secondary" onclick="setBgModeBase('default')">柔和</button>
+         <button id="modeClear" class="secondary" onclick="setBgModeBase('clear')">清晰</button>
+         <button id="modeWallpaper" class="secondary" onclick="setBgModeBase('wallpaper')">壁纸优先</button>
+       </div>
+       <p class="hint" style="margin:6px 0 0">液态玻璃由上方开关控制，开启时优先。</p>
+     </div>
+     <div class="opacity-row">
+       <span>覆盖层</span>
+       <input type="range" id="overlayRange" min="0.00" max="0.95" step="0.01" value="0.85" oninput="setOverlay(this.value)">
+       <span id="overlayVal">85%</span>
+     </div>
+     <div class="opacity-row">
+       <span>背景模糊</span>
+       <input type="range" id="blurRange" min="0" max="18" step="1" value="0" oninput="setBlur(this.value)">
+       <span id="blurVal">0px</span>
+     </div>
+     <div class="field">
+       <label>强调色</label>
+       <div class="color-pick" id="accentSwatches"></div>
+     </div>
+     <div class="field">
+       <label>文字</label>
+       <div class="tone-row" id="toneRow">
+         <button data-tone="auto" onclick="setTextTone('auto')">跟随主题</button>
+         <button data-tone="light" onclick="setTextTone('light')">浅色</button>
+         <button data-tone="dark" onclick="setTextTone('dark')">深色</button>
+       </div>
+     </div>
    </div>
  </div>
 
  <div class="card">
-   <b>🎨 分类图标管理</b>
-   <p class="hint">点击图标可修改已有分类的图标。</p>
-   <div id="iconManageList"></div>
+   <div class="row" style="align-items:flex-start">
+     <div style="flex:1">
+       <b>📷 智能识图记账</b>
+       <p class="hint" style="margin:4px 0 0">拍小票自动拆成账单，记住你的分类修改。</p>
+     </div>
+     <button class="secondary" onclick="openOcr()" style="padding:8px 14px;flex-shrink:0">打开</button>
+   </div>
+ </div>
+
+ <div class="card collapsed" id="iconManageCard">
+   <div class="card-head" onclick="toggleIconManage()">
+     <b>🎨 分类图标管理</b>
+     <button type="button" class="collapse-btn" id="iconToggleBtn" aria-expanded="false">
+       <span class="cb-chev" id="iconChevron">▾</span><span id="iconToggleText">展开</span>
+     </button>
+   </div>
+   <div class="cm-body">
+     <p class="hint">点击图标可修改已有分类的图标。展开后可逐项编辑，收起不影响记账。</p>
+     <div id="iconManageList"></div>
+   </div>
  </div>
 
  <div class="card">
@@ -575,22 +1176,8 @@ body.mode-wallpaper .top .stat {
 
  <div class="card">
    <b>⚡ 自定义快捷按钮</b>
-   <p class="hint">首页快捷栏（最多 4 个）。长按按钮可直接修改名称。</p>
+   <p class="hint">首页快捷栏（最多 4 个）。长按首页按钮可快速记一笔；这里的任何改动都会立即保存。</p>
    <div id="quickSettings" style="margin-top:8px;"></div>
- </div>
-
- <div class="card">
-   <b>📷 智能识图记账</b>
-   <p class="hint">上传小票自动识别，记住你的分类修改。</p>
-   <div class="ocr-box">
-     <div class="preview" id="ocrPreview"></div>
-     <div class="ocr-actions">
-       <input type="file" id="ocrFile" class="input-file-btn" accept="image/*" value="选择图片识别" onchange="ocrFromFile(this)">
-       <button class="secondary" onclick="ocrUseLast()" id="ocrUseLastBtn" disabled>使用上次识别</button>
-     </div>
-     <div class="ocr-result" id="ocrResult"></div>
-     <div class="ocr-parsed" id="ocrParsed"></div>
-   </div>
  </div>
 
  <div class="card">
@@ -617,7 +1204,27 @@ body.mode-wallpaper .top .stat {
  </div>
 </section>
 </main>
-<button class="fab" id="fab" onclick="openAdd()">＋</button>
+<button class="fab" id="fab" onclick="fabTap()" onpointerdown="fabDown(event)" onpointerup="fabUp(event)" onpointercancel="fabUp(event)" oncontextmenu="return false">＋</button>
+<div id="fabBackdrop" class="fab-backdrop hidden" onclick="closeFabMenu()"></div>
+<div id="fabMenu" class="fab-menu hidden">
+ <button onclick="fabAction('oneline')"><span>💬</span><b>一句话记账</b></button>
+ <button onclick="fabAction('ocr')"><span>📷</span><b>识图记账</b></button>
+ <button onclick="fabAction('voice')"><span>🎤</span><b>语音记账</b></button>
+ <button onclick="fabAction('manual')"><span>✏️</span><b>手动记一笔</b></button>
+</div>
+
+<div id="onboardMask" class="onboard-mask hidden">
+ <div class="onboard-card">
+   <div class="ob-art" id="obArt"></div>
+   <b id="obTitle"></b>
+   <p id="obText"></p>
+   <div class="ob-dots" id="obDots"></div>
+   <div class="ob-actions">
+     <button class="secondary" onclick="onboardSkip()">跳过</button>
+     <button class="primary" id="obNextBtn" onclick="onboardNext()">下一步</button>
+   </div>
+ </div>
+</div>
 <nav class="nav"><div class="navin">
  <button class="active" onclick="show('home',this)"><span>⌂</span>首页</button>
  <button onclick="show('records',this)"><span>▤</span>账单</button>
@@ -627,41 +1234,26 @@ body.mode-wallpaper .top .stat {
 </div>
 
 <div id="addModal" class="hidden" style="position:fixed;inset:0;background:#10182788;z-index:8;display:flex;align-items:flex-end">
- <div class="modal-content" style="background:white;border-radius:23px 23px 0 0;width:100%;max-width:520px;margin:auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto">
+ <div class="modal-content" style="background:white;border-radius:23px 23px 0 0;width:100%;max-width:520px;margin:0 auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:92dvh;overflow:auto">
    <div class="row"><b id="addModalTitle" style="font-size:18px">记一笔</b><button class="secondary" onclick="closeAdd()">关闭</button></div>
    <div class="tabs" style="margin-top:16px">
      <button id="typeExpense" class="active" onclick="setType('支出')">支出</button>
      <button id="typeIncome" onclick="setType('收入')">收入</button>
    </div>
+   <div class="field" style="margin-top:14px">
+     <label>一句话记账</label>
+     <div class="oneline">
+       <input id="onelineInput" type="text" placeholder="午餐 28 现金" onkeydown="if(event.key==='Enter'){event.preventDefault();applyOneline();}">
+       <button class="ol-btn" onclick="applyOneline()">识别</button>
+     </div>
+     <div class="hint" style="margin-top:6px">支持「打车 15」「昨天 咖啡 28 微信」这类说法，自动填金额、分类、日期。</div>
+   </div>
    <div class="field">
      <label>金额（元）</label>
-     <div style="display:flex; gap:10px; align-items:center;">
-       <input id="amountInput" type="text" inputmode="decimal" placeholder="0.00" style="font-size:26px;font-weight:700;flex:1" onclick="toggleCalc()">
+     <input id="amountInput" type="text" inputmode="none" placeholder="0.00" style="font-size:27px;font-weight:800" onfocus="openKeypad()" onclick="openKeypad()">
+     <div style="display:flex;gap:9px;margin-top:9px;align-items:center">
+       <button class="secondary" style="flex:1;text-align:left" onclick="openKeypad()">⌨ 数字键盘（可算 12+8）</button>
        <button class="recording-btn" id="voiceBtn" onclick="toggleVoiceInput()">🎤</button>
-     </div>
-     <div class="calc-box" id="calcBox">
-       <div class="calc-display" id="calcDisplay">0</div>
-       <div class="calc-keys">
-         <button class="fn" onclick="calcInput('AC')">AC</button>
-         <button class="fn" onclick="calcInput('DEL')">⌫</button>
-         <button class="op" onclick="calcInput('/')">÷</button>
-         <button class="op" onclick="calcInput('*')">×</button>
-         <button onclick="calcInput('7')">7</button>
-         <button onclick="calcInput('8')">8</button>
-         <button onclick="calcInput('9')">9</button>
-         <button class="op" onclick="calcInput('-')">−</button>
-         <button onclick="calcInput('4')">4</button>
-         <button onclick="calcInput('5')">5</button>
-         <button onclick="calcInput('6')">6</button>
-         <button class="op" onclick="calcInput('+')">+</button>
-         <button onclick="calcInput('1')">1</button>
-         <button onclick="calcInput('2')">2</button>
-         <button onclick="calcInput('3')">3</button>
-         <button class="eq" onclick="calcEqual()">=</button>
-         <button onclick="calcInput('0')" style="grid-column:span 2">0</button>
-         <button onclick="calcInput('.')">.</button>
-         <button class="fn" onclick="calcDone()">完成</button>
-       </div>
      </div>
    </div>
    
@@ -720,6 +1312,22 @@ body.mode-wallpaper .top .stat {
   <img id="imageModalImg" src="" alt="附件" style="max-width:95%;max-height:90%;object-fit:contain;border-radius:10px;">
 </div>
 
+<div class="sheet-mask" id="ocrMask" onclick="if(event.target===this)closeOcr()">
+ <div class="sheet">
+   <div class="row"><b style="font-size:17px">📷 识图记账</b><button class="secondary" onclick="closeOcr()" style="padding:6px 12px">关闭</button></div>
+   <p class="hint" style="margin:9px 0 12px">上传小票或账单截图，自动拆成多笔。改过的分类会被记住。</p>
+   <div class="ocr-box">
+     <div class="preview" id="ocrPreview"></div>
+     <div class="ocr-actions">
+       <input type="file" id="ocrFile" class="input-file-btn" accept="image/*" value="选择图片识别" onchange="ocrFromFile(this)">
+       <button class="secondary" onclick="ocrUseLast()" id="ocrUseLastBtn" disabled>使用上次识别</button>
+     </div>
+     <div class="ocr-result" id="ocrResult"></div>
+     <div class="ocr-parsed" id="ocrParsed"></div>
+   </div>
+ </div>
+</div>
+
 <div id="ocrModal" class="hidden" style="position:fixed;inset:0;background:#10182788;z-index:9;display:flex;align-items:flex-end">
  <div class="modal-content" style="background:white;border-radius:23px 23px 0 0;width:100%;max-width:520px;margin:auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));max-height:90dvh;overflow:auto">
    <div class="row"><b style="font-size:18px">确认识别的账单</b><button class="secondary" onclick="closeOcrModal()">关闭</button></div>
@@ -729,6 +1337,57 @@ body.mode-wallpaper .top .stat {
      <button class="secondary" style="flex:1" onclick="closeOcrModal()">取消</button>
      <button class="primary" style="flex:2" onclick="saveAllOcrEntries()">全部保存</button>
    </div>
+ </div>
+</div>
+
+<div class="sheet-mask" id="keypadMask" onclick="if(event.target===this)keypadClose()">
+ <div class="sheet">
+   <div class="kp-top">
+     <div class="kp-left">
+       <div class="kp-label">金额</div>
+       <div class="kp-expr" id="kpExpr">0</div>
+       <div class="kp-mini-row">
+         <button onclick="kpClear()">C</button>
+         <button onclick="kpBack()">⌫</button>
+       </div>
+     </div>
+     <div class="kp-right">
+       <div class="kp-eq" id="kpEq">¥0.00</div>
+       <button class="kp-done" onclick="kpDone()">完成</button>
+     </div>
+   </div>
+   <div class="kp-grid">
+     <button onclick="kpPress('7')">7</button>
+     <button onclick="kpPress('8')">8</button>
+     <button onclick="kpPress('9')">9</button>
+     <button class="op" onclick="kpPress('÷')">÷</button>
+     <button onclick="kpPress('4')">4</button>
+     <button onclick="kpPress('5')">5</button>
+     <button onclick="kpPress('6')">6</button>
+     <button class="op" onclick="kpPress('×')">×</button>
+     <button onclick="kpPress('1')">1</button>
+     <button onclick="kpPress('2')">2</button>
+     <button onclick="kpPress('3')">3</button>
+     <button class="op" onclick="kpPress('−')">−</button>
+     <button onclick="kpPress('.')">.</button>
+     <button onclick="kpPress('0')">0</button>
+     <button class="eq" onclick="kpEqual()">=</button>
+     <button class="op" onclick="kpPress('+')">+</button>
+   </div>
+ </div>
+</div>
+
+<div class="sheet-mask" id="tplMask" onclick="if(event.target===this)closeTpl()">
+ <div class="sheet">
+   <div class="kp-top">
+     <div>
+       <div class="kp-label">长按 + 快记</div>
+       <div style="font-size:18px;font-weight:800">常用模板</div>
+     </div>
+     <button class="secondary" onclick="closeTpl()">关闭</button>
+   </div>
+   <div class="tpl-grid" id="tplGrid"></div>
+   <p class="hint" style="margin-top:12px">点一下就用上次的金额记一笔；没有历史金额的模板会打开记账页。</p>
  </div>
 </div>
 
@@ -811,12 +1470,40 @@ let type = '支出';
 let recordFilter = '全部';
 let selectedPath = '餐饮/午餐';
 let editingEntryId = null;
-let quickItems = loadStorage(QUICK_KEY, [
+const DEFAULT_QUICK = [
   { type:'支出', path:'餐饮/午餐', icon:'🍜', label:'午餐' },
   { type:'支出', path:'购物', icon:'🛍️', label:'购物' },
   { type:'支出', path:'交通', icon:'🚇', label:'交通' },
   { type:'收入', path:'工资', icon:'💼', label:'工资' }
-]);
+];
+function normalizeQuickList(list) {
+  if (!Array.isArray(list)) return null;
+  const out = [];
+  list.forEach(q => {
+    if (!q || typeof q.path !== 'string' || !q.path) return;
+    const t = q.type === '收入' ? '收入' : '支出';
+    const item = { type: t, path: q.path, icon: q.icon || iconFor(q.path, t), label: q.label || catLabel(q.path) };
+    if (!out.some(o => o.type === item.type && o.path === item.path)) out.push(item);
+  });
+  return out.length ? out.slice(0, 4) : null;
+}
+function saveQuick() {
+  try {
+    localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+    return true;
+  } catch (e) {
+    toast('保存失败：当前窗口不允许本地存储');
+    return false;
+  }
+}
+function storageOK() {
+  try {
+    localStorage.setItem('__jz_probe__', '1');
+    localStorage.removeItem('__jz_probe__');
+    return true;
+  } catch (e) { return false; }
+}
+let quickItems = normalizeQuickList(loadStorage(QUICK_KEY, null)) || JSON.parse(JSON.stringify(DEFAULT_QUICK));
 let recurringList = loadStorage(RECUR_KEY, []);
 let budgets = loadStorage(BUDGETS_KEY, {}); 
 let ocrLearn = loadStorage(OCR_LEARN_KEY, {}); 
@@ -864,24 +1551,138 @@ function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 
 function entryHTML(x){
   let imgBtn = x.attach ? `<button onclick="viewImage('${x.id}')" style="background:none;font-size:18px;padding:4px;color:var(--accent)">🖼️</button>` : '';
-  let moodStr = x.mood ? `${x.mood} ` : '';
-  return `<div class="entry"><div class="ico">${iconFor(x.category,x.type)}</div><div class="entrymain"><b>${esc(catLabel(x.category))}${x.note?' · '+esc(x.note):''}</b><small>${x.date} · ${esc(x.category)}</small></div><div class="amount ${x.type==='收入'?'income':'expense'}">${moodStr}${x.type==='收入'?'+':'−'}${money(x.amount)}</div>${imgBtn}<button aria-label="编辑" title="编辑" onclick="editEntry('${x.id}')" style="background:none;color:var(--primary);padding:5px;font-size:14px">✎</button><button aria-label="删除" title="删除" onclick="deleteEntry('${x.id}')" style="background:none;color:#a3acba;padding:5px">×</button></div>`;
+  const mood = x.mood ? `<small class="amt-mood">${esc(x.mood)}</small>` : '';
+  return `<div class="entry"><div class="ico">${iconFor(x.category,x.type)}</div><div class="entrymain"><b>${esc(catLabel(x.category))}${x.note?' · '+esc(x.note):''}</b><small>${x.date} · ${esc(x.category.split('/')[0])}</small></div><div class="amt-wrap"><div class="amount ${x.type==='收入'?'income':'expense'}">${x.type==='收入'?'+':'−'}${money(x.amount)}</div>${mood}</div>${imgBtn}<button aria-label="编辑" title="编辑" onclick="editEntry('${x.id}')" style="background:none;color:var(--primary);padding:5px;font-size:14px">✎</button><button aria-label="删除" title="删除" onclick="deleteEntry('${x.id}')" style="background:none;color:#a3acba;padding:5px">×</button></div>`;
+}
+
+/* ================= 空状态 ================= */
+const EMPTY_ART = `<svg viewBox="0 0 120 96" aria-hidden="true">
+  <ellipse cx="60" cy="88" rx="33" ry="5.5" style="fill:var(--accent);opacity:.07"/>
+  <g transform="rotate(-6 60 46)">
+    <rect x="34" y="12" width="52" height="68" rx="9" style="fill:var(--accent);opacity:.10"/>
+    <rect x="34" y="12" width="52" height="68" rx="9" style="fill:none;stroke:var(--accent);stroke-opacity:.30;stroke-width:1.4"/>
+    <rect x="44" y="25" width="24" height="4" rx="2" style="fill:var(--accent);opacity:.5"/>
+    <rect x="44" y="36" width="32" height="3" rx="1.5" style="fill:var(--muted);opacity:.32"/>
+    <rect x="44" y="45" width="26" height="3" rx="1.5" style="fill:var(--muted);opacity:.32"/>
+    <rect x="44" y="54" width="30" height="3" rx="1.5" style="fill:var(--muted);opacity:.32"/>
+    <rect x="44" y="64" width="16" height="9" rx="4" style="fill:var(--accent);opacity:.2"/>
+  </g>
+  <circle cx="92" cy="30" r="14.5" style="fill:var(--accent);opacity:.92"/>
+  <path d="M92 23.5v13M87.8 26.8h6.4a2.9 2.9 0 1 1 0 5.8H89" style="stroke:#fff;stroke-width:1.7;fill:none;stroke-linecap:round"/>
+  <circle cx="26" cy="27" r="2.2" style="fill:var(--accent);opacity:.45"/>
+  <circle cx="102" cy="63" r="1.9" style="fill:var(--accent);opacity:.3"/>
+</svg>`;
+function emptyStateHTML(title, sub, btnText, action){
+  return `<div class="empty-state">
+    <div class="es-art">${EMPTY_ART}</div>
+    <b>${esc(title)}</b>
+    <p>${esc(sub)}</p>
+    <button class="primary" style="max-width:176px;margin:6px auto 0" onclick="${action}">${esc(btnText)}</button>
+  </div>`;
+}
+
+/* ================= 账单按日分组 ================= */
+const WEEK_CN = ['周日','周一','周二','周三','周四','周五','周六'];
+function dateOffsetKey(off){
+  const d = new Date(); d.setDate(d.getDate() + off);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function dayHeadLabel(dateStr){
+  const d = new Date(dateStr + 'T12:00:00');
+  const md = `${Number(dateStr.slice(5,7))}月${Number(dateStr.slice(8,10))}日`;
+  const w = isNaN(d) ? '' : ' ' + WEEK_CN[d.getDay()];
+  let tag = '';
+  if (dateStr === dateOffsetKey(0)) tag = ' · 今天';
+  else if (dateStr === dateOffsetKey(-1)) tag = ' · 昨天';
+  return md + w + tag;
+}
+function swipeRowHTML(x){
+  return `<div class="swipe-wrap" data-sid="${x.id}">
+    <div class="swipe-bg">删除</div>
+    <div class="swipe-content">${entryHTML(x)}</div>
+  </div>`;
+}
+function groupedRecordsHTML(list){
+  const groups = new Map();
+  list.forEach(x => { if (!groups.has(x.date)) groups.set(x.date, []); groups.get(x.date).push(x); });
+  return [...groups.entries()].map(([date, rows]) => {
+    const out = rows.filter(r => r.type === '支出').reduce((a,b) => a + b.amount, 0);
+    const inc = rows.filter(r => r.type === '收入').reduce((a,b) => a + b.amount, 0);
+    const sum = [out ? '支出 ' + money(out) : '', inc ? '收入 +' + money(inc) : ''].filter(Boolean).join(' · ');
+    return `<div class="day-group">
+      <div class="day-head"><span class="day-date">${dayHeadLabel(date)}</span><span class="day-sum">${sum || '—'}</span></div>
+      ${rows.map(swipeRowHTML).join('')}
+    </div>`;
+  }).join('');
+}
+
+/* ---------- 左滑删除 ---------- */
+let swState = null, lastSwipeAt = 0;
+function bindSwipeRows(){
+  const host = document.getElementById('allRecords');
+  if (!host || host.dataset.swipeBound) return;
+  host.dataset.swipeBound = '1';
+  host.addEventListener('pointerdown', e => {
+    const c = e.target.closest('.swipe-content');
+    if (!c) return;
+    document.querySelectorAll('#allRecords .swipe-content').forEach(el => { if (el !== c) el.style.transform = ''; });
+    swState = { el: c, x: e.clientX, y: e.clientY, dx: 0, active: false };
+  }, { passive: true });
+  document.addEventListener('pointermove', e => {
+    if (!swState) return;
+    const dx = e.clientX - swState.x, dy = e.clientY - swState.y;
+    if (!swState.active) {
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      swState.active = true;
+      swState.el.style.transition = 'none';
+      swState.el.parentElement.classList.add('swiping');
+    }
+      else return;
+    }
+    swState.dx = Math.min(0, Math.max(-120, dx));
+    swState.el.style.transform = `translateX(${swState.dx}px)`;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  function endSwipe(){
+    if (!swState) return;
+    const { el, dx, active } = swState; swState = null;
+    el.style.transition = '';
+    if (active && dx < -66) {
+      lastSwipeAt = Date.now();
+      el.style.transform = 'translateX(-100%)';
+      const wrap = el.closest('.swipe-wrap');
+      const id = wrap && wrap.dataset.sid;
+      setTimeout(() => { if (id) deleteEntry(id); }, 160);
+    } else {
+      el.style.transform = '';
+      const wrap = el.closest('.swipe-wrap');
+      if (wrap) wrap.classList.remove('swiping');
+    }
+  }
+  document.addEventListener('pointerup', endSwipe);
+  document.addEventListener('pointercancel', endSwipe);
+  host.addEventListener('click', e => {
+    if (Date.now() - lastSwipeAt < 300 && e.target.closest('.swipe-content')) {
+      e.preventDefault(); e.stopPropagation();
+    }
+  }, true);
 }
 
 function render(){
   const m = document.getElementById('month').value || monthNow();
   const list = monthEntries(m);
   const s = sums(list);
-  document.getElementById('balance').textContent = money(s.in - s.out);
-  document.getElementById('income').textContent = money(s.in);
-  document.getElementById('expense').textContent = money(s.out);
-  document.getElementById('budgetSpent').textContent = money(s.out);
+  animMoney(document.getElementById('balance'), s.in - s.out);
+  animMoney(document.getElementById('income'), s.in);
+  animMoney(document.getElementById('expense'), s.out);
+  animMoney(document.getElementById('budgetSpent'), s.out);
   document.getElementById('budgetTotal').textContent = '预算 ' + money(data.budget);
   const pct = data.budget ? Math.round(s.out/data.budget*100) : 0;
   document.getElementById('budgetFill').style.width = Math.min(pct,100) + '%';
   document.getElementById('budgetRemain').textContent = data.budget ?
     (s.out>data.budget?'已超预算 '+money(s.out-data.budget):'剩余 '+money(data.budget-s.out)) : '尚未设置预算';
   document.getElementById('budgetPct').textContent = pct + '%';
+  renderBudgetInsight(s.out, m);
   
   let catBudgetHtml = '';
   for(let k in budgets) {
@@ -894,7 +1695,18 @@ function render(){
   }
   document.getElementById('categoryBudgets').innerHTML = catBudgetHtml;
 
-  document.getElementById('recent').innerHTML = data.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,5).map(entryHTML).join('') || '<div class="empty">还没有账单，记下第一笔吧</div>';
+  document.getElementById('recent').innerHTML = data.entries.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,5).map(entryHTML).join('') || emptyStateHTML('从第一笔开始', '早餐、打车、一杯咖啡，随手记下就有迹可循。', '记第一笔', 'openAdd()');
+  const isEmpty = !data.entries.length;
+  const homeEmpty = document.getElementById('homeEmpty');
+  if (isEmpty) {
+    homeEmpty.innerHTML = '<div class="card">' + emptyStateHTML('从第一笔开始', '早餐、打车、一杯咖啡，随手记下就有迹可循。', '记第一笔', 'openAdd()') + '</div>';
+    homeEmpty.classList.remove('hidden');
+  } else {
+    homeEmpty.innerHTML = '';
+    homeEmpty.classList.add('hidden');
+  }
+  document.getElementById('homeBudgetCard').classList.toggle('hidden', isEmpty);
+  document.getElementById('homeRecentCard').classList.toggle('hidden', isEmpty);
   renderRecords();
   renderStats(m);
   document.getElementById('budgetInput').value = data.budget || '';
@@ -1017,8 +1829,25 @@ function renderRecords(){
   if (endDate) list = list.filter(x => x.date <= endDate);
   list.sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created);
   document.getElementById('recordCount').textContent = list.length + ' 笔';
-  document.getElementById('allRecords').innerHTML = list.map(entryHTML).join('') || '<div class="empty">没有符合条件的账单</div>';
-  return list; 
+  document.getElementById('records').classList.toggle('empty-mode', !data.entries.length);
+  const host = document.getElementById('allRecords');
+  if (!data.entries.length) {
+    host.innerHTML = emptyStateHTML('还没有一笔账单', '记下第一笔，10 秒就够。之后每一天都会自动汇总。', '记第一笔', 'openAdd()');
+  } else if (!list.length) {
+    host.innerHTML = `<div class="empty">当前筛选下没有账单<br><button class="secondary" style="margin-top:10px" onclick="resetRecordFilters()">清空筛选</button></div>`;
+  } else {
+    host.innerHTML = groupedRecordsHTML(list);
+  }
+  return list;
+}
+
+function resetRecordFilters(){
+  document.getElementById('searchKeyword').value = '';
+  document.getElementById('searchMin').value = '';
+  document.getElementById('searchMax').value = '';
+  document.getElementById('searchStartDate').value = '';
+  document.getElementById('searchEndDate').value = '';
+  renderRecords();
 }
 
 function filterRecords(f, el){
@@ -1027,10 +1856,6 @@ function filterRecords(f, el){
   el.classList.add('active');
   renderRecords();
 }
-
-let pieChartInstance = null;
-let lineChartInstance = null;
-let yearBarInstance = null;
 
 function switchStatTab(tab, el) {
   document.querySelectorAll('#stats .tabs button').forEach(b => b.classList.remove('active'));
@@ -1053,14 +1878,15 @@ function renderStats(m){
   const daysPassed = m === monthNow() ? new Date().getDate() : daysInMonth;
 
   document.getElementById('statMonth').textContent = m;
-  document.getElementById('statIncome').textContent = money(s.in);
-  document.getElementById('statExpense').textContent = money(s.out);
-  document.getElementById('statBalance').textContent = money(s.in - s.out);
-  document.getElementById('statDaily').textContent = money(s.out / (daysPassed || 1));
+  animMoney(document.getElementById('statIncome'), s.in);
+  animMoney(document.getElementById('statExpense'), s.out);
+  animMoney(document.getElementById('statBalance'), s.in - s.out);
+  animMoney(document.getElementById('statDaily'), s.out / (daysPassed || 1));
 
   renderRanking(s.out, data.budget);
   renderMoodStats(list);
   renderMonthCharts(m);
+  renderHeatmap(m, list);
   renderCatTree('expenseCatTree', list.filter(x=>x.type==='支出'), '支出', s.out);
   
   const prev = new Date(new Date(m + '-01T12:00:00').getFullYear(), new Date(m + '-01T12:00:00').getMonth()-1, 1);
@@ -1068,7 +1894,321 @@ function renderStats(m){
   const prevS = sums(monthEntries(prevKey));
   const diffOut = s.out - prevS.out;
   const pctOut = prevS.out ? Math.round(diffOut/prevS.out*100) : (s.out ? 100 : 0);
-  document.getElementById('monthCompare').innerHTML = `<div class="stat-grid"><div class="stat-mini"><div class="label">本月支出 vs 上月</div><div class="value" style="color:${diffOut>0?'var(--red)':'var(--green)'}">${diffOut>0?'+':''}${money(diffOut)}</div><div class="muted" style="margin-top:2px">${pctOut>0?'+':''}${pctOut}%</div></div><div class="stat-mini"><div class="label">上月支出</div><div class="value">${money(prevS.out)}</div></div></div>`;
+  const deltaRows = renderCatDeltas(list, prevKey);
+  document.getElementById('monthCompare').innerHTML = `<div class="stat-grid"><div class="stat-mini"><div class="label">本月支出 vs 上月</div><div class="value" style="color:${diffOut>0?'var(--red)':'var(--green)'}">${diffOut>0?'+':''}${money(diffOut)}</div><div class="muted" style="margin-top:2px">${pctOut>0?'+':''}${pctOut}%</div></div><div class="stat-mini"><div class="label">上月支出</div><div class="value">${money(prevS.out)}</div></div></div>` + deltaRows;
+  renderMonthReport(m);
+}
+
+/* ---------- 月度小结（一句话 + 可保存月报） ---------- */
+function monthCatMap(list){
+  const map = {};
+  list.filter(x => x.type === '支出').forEach(x => {
+    const k = x.category.split('/')[0];
+    map[k] = (map[k] || 0) + x.amount;
+  });
+  return map;
+}
+function renderMonthReport(m){
+  const host = document.getElementById('reportText');
+  if (!host) return;
+  const monthEl = document.getElementById('reportMonth');
+  if (monthEl) monthEl.textContent = Number(m.slice(5,7)) + '月';
+  const list = monthEntries(m), s = sums(list);
+  const cnt = list.filter(x => x.type === '支出').length;
+  const y = Number(m.slice(0,4)), mo = Number(m.slice(5,7));
+  const daysInMonth = new Date(y, mo, 0).getDate();
+  const isNow = m === monthNow();
+  const dayLimit = isNow ? Math.min(new Date().getDate(), daysInMonth) : daysInMonth;
+  const pd = new Date(y, mo - 2, 1);
+  const prevKey = pd.getFullYear() + '-' + String(pd.getMonth() + 1).padStart(2, '0');
+  const prevList = monthEntries(prevKey).filter(x => Number(x.date.slice(8, 10)) <= dayLimit);
+  const ps = sums(prevList);
+  if (!cnt) {
+    host.innerHTML = '<div class="rm-big">还没有支出</div><div class="rm-line">记下第一笔，这里会自动生成一句话小结。</div>';
+    return;
+  }
+  const diff = s.out - ps.out;
+  const pct = ps.out ? Math.round(diff / ps.out * 100) : 0;
+  let cmp = '上月同期暂无可对比记录';
+  if (ps.out) {
+    if (diff > 0) cmp = `比上月同期<span class="up">多花 ${money(diff)}（↑${pct}%）</span>`;
+    else if (diff < 0) cmp = `比上月同期<span class="down">少花 ${money(-diff)}（↓${Math.abs(pct)}%）</span>`;
+    else cmp = '与上月同期基本持平';
+  }
+  const cat = monthCatMap(list);
+  const top = Object.entries(cat).sort((a, b) => b[1] - a[1])[0];
+  const prevCat = monthCatMap(prevList);
+  let catLine = '';
+  if (top) {
+    const share = s.out ? Math.round(top[1] / s.out * 100) : 0;
+    let extra = '';
+    if (prevCat[top[0]]) {
+      const cd = top[1] - prevCat[top[0]];
+      if (Math.abs(cd) >= 1) extra = cd > 0 ? `，比上月同期多 ${money(cd)}` : `，比上月同期省下 ${money(-cd)}`;
+    }
+    catLine = `<div class="rm-line">花得最多的是 <b style="color:var(--ink)">${esc(top[0])}</b> ${money(top[1])}，占 ${share}%${extra}</div>`;
+  }
+  let budgetLine = '';
+  if (data.budget > 0) {
+    const remain = data.budget - s.out;
+    const left = isNow ? Math.max(1, daysInMonth - dayLimit + 1) : daysInMonth;
+    budgetLine = remain > 0
+      ? `<div class="rm-line">预算还剩 <b style="color:var(--ink)">${money(remain)}</b>，剩 ${left} 天，日均可用 ${money(remain / left)}</div>`
+      : `<div class="rm-line">已超出预算 <span class="up">${money(-remain)}</span></div>`;
+  }
+  host.innerHTML = `<div class="rm-big">本月花了 ${money(s.out)}</div>
+    <div class="rm-line" style="margin-top:6px">${cmp} · 共 ${cnt} 笔，日均 ${money(s.out / (dayLimit || 1))}</div>
+    ${catLine}${budgetLine}`;
+}
+
+function downloadBlob(name, blob){
+  const a = document.createElement('a');
+  const u = URL.createObjectURL(blob);
+  a.href = u; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1500);
+}
+function roundRectPath(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function saveMonthPoster(){
+  const m = document.getElementById('month').value || monthNow();
+  const list = monthEntries(m), s = sums(list);
+  const cnt = list.filter(x => x.type === '支出').length;
+  if (!cnt) { toast('本月还没有账单，先记一笔吧'); return; }
+  const cat = monthCatMap(list);
+  const top3 = Object.entries(cat).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const accent = getTheme().accent || '#315efb';
+  const rgb = hexToRgb(accent) || { r: 49, g: 94, b: 251 };
+  const shade = k => `rgb(${Math.round(rgb.r * k)},${Math.round(rgb.g * k)},${Math.round(rgb.b * k)})`;
+  const W = 720, H = 980;
+  const c = document.createElement('canvas');
+  c.width = W * 2; c.height = H * 2;
+  const g = c.getContext('2d');
+  g.scale(2, 2);
+  const FONT = '"PingFang SC","Microsoft YaHei","Microsoft YaHei UI","Helvetica Neue",sans-serif';
+  const grd = g.createLinearGradient(0, 0, W, H);
+  grd.addColorStop(0, shade(1.02));
+  grd.addColorStop(0.55, accent);
+  grd.addColorStop(1, shade(0.6));
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,255,255,.07)';
+  g.beginPath(); g.arc(640, 120, 180, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(60, 900, 150, 0, Math.PI * 2); g.fill();
+
+  g.fillStyle = '#ffffff';
+  roundRectPath(g, 40, 72, W - 80, 828, 34); g.fill();
+
+  g.fillStyle = '#7a8398'; g.font = `600 16px ${FONT}`;
+  g.fillText('简账 · 月度小结', 80, 152);
+  g.fillStyle = '#1b2536'; g.font = `800 34px ${FONT}`;
+  g.fillText(`${m.slice(0, 4)} 年 ${Number(m.slice(5, 7))} 月`, 80, 204);
+  g.fillStyle = '#7a8398'; g.font = `600 15px ${FONT}`;
+  g.fillText('本月支出', 80, 268);
+  g.fillStyle = accent; g.font = `800 56px ${FONT}`;
+  g.fillText(money(s.out), 78, 338);
+
+  const prevSame = monthEntries((() => { const d = new Date(Number(m.slice(0,4)), Number(m.slice(5,7)) - 2, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); })())
+    .filter(x => Number(x.date.slice(8, 10)) <= (m === monthNow() ? new Date().getDate() : 31));
+  const ps = sums(prevSame);
+  const diff = s.out - ps.out;
+  let pillTxt = '上月同期无记录', pillBg = '#eef1f7', pillFg = '#7a8398';
+  if (ps.out) {
+    const pct = Math.round(diff / ps.out * 100);
+    if (diff < 0) { pillTxt = `↓ ${Math.abs(pct)}%  比上月同期省 ${money(-diff)}`; pillBg = 'rgba(21,155,114,.12)'; pillFg = '#159b72'; }
+    else if (diff > 0) { pillTxt = `↑ ${pct}%  比上月同期多 ${money(diff)}`; pillBg = 'rgba(224,85,92,.12)'; pillFg = '#e0555c'; }
+    else { pillTxt = '与上月同期持平'; }
+  }
+  g.font = `700 15px ${FONT}`;
+  const tw = g.measureText(pillTxt).width + 34;
+  g.fillStyle = pillBg; roundRectPath(g, 80, 366, tw, 34, 17); g.fill();
+  g.fillStyle = pillFg; g.fillText(pillTxt, 97, 389);
+
+  const ix = 80, iy = 430;
+  g.strokeStyle = '#eef0f5'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(ix, iy + 8); g.lineTo(W - 80, iy + 8); g.stroke();
+
+  const stats = [
+    ['收入', money(s.in)],
+    ['结余', money(s.in - s.out)],
+    ['笔数', cnt + ' 笔']
+  ];
+  const colW = (W - 160) / 3;
+  stats.forEach(([label, val], i) => {
+    const x = ix + colW * i;
+    g.fillStyle = '#8b93a6'; g.font = `600 13px ${FONT}`; g.fillText(label, x, 468);
+    g.fillStyle = i === 0 ? '#159b72' : '#1b2536'; g.font = `800 24px ${FONT}`; g.fillText(val, x, 502);
+  });
+
+  g.beginPath(); g.moveTo(ix, 540); g.lineTo(W - 80, 540); g.stroke();
+
+  g.fillStyle = '#1b2536'; g.font = `800 18px ${FONT}`;
+  g.fillText('钱花在哪', ix, 582);
+  g.fillStyle = '#9aa4b8'; g.font = `600 13px ${FONT}`;
+  g.fillText('TOP 3 分类', W - 130, 582);
+  const maxV = top3[0] ? top3[0][1] : 1;
+  top3.forEach(([k, v], i) => {
+    const y = 620 + i * 72;
+    g.fillStyle = '#1b2536'; g.font = `700 16px ${FONT}`; g.fillText(k, ix, y);
+    g.fillStyle = '#1b2536'; g.font = `800 16px ${FONT}`; g.textAlign = 'right';
+    g.fillText(money(v), W - 80, y);
+    g.textAlign = 'left';
+    g.fillStyle = '#f0f2f7'; roundRectPath(g, ix, y + 12, W - 160, 7, 3.5); g.fill();
+    g.fillStyle = accent; roundRectPath(g, ix, y + 12, Math.max(8, (W - 160) * (v / maxV)), 7, 3.5); g.fill();
+  });
+
+  g.fillStyle = '#9aa4b8'; g.font = `600 12px ${FONT}`; g.textAlign = 'center';
+  g.fillText(`简账 · ${today()} 生成 · 账单只保存在本机`, W / 2, 946);
+  g.textAlign = 'left';
+
+  c.toBlob(b => {
+    if (!b) { toast('生成月报失败'); return; }
+    downloadBlob(`简账月报-${m}.png`, b);
+    toast('月报已保存到下载文件夹');
+  }, 'image/png');
+}
+
+/* 分类环比标签 */
+function renderCatDeltas(list, prevKey){
+  const cur = {}, prevG = {};
+  list.filter(x=>x.type==='支出').forEach(x => { const k = x.category.split('/')[0]; cur[k] = (cur[k]||0) + x.amount; });
+  monthEntries(prevKey).filter(x=>x.type==='支出').forEach(x => { const k = x.category.split('/')[0]; prevG[k] = (prevG[k]||0) + x.amount; });
+  const arr = Object.entries(cur).filter(([k]) => prevG[k]).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  if (!arr.length) return '';
+  let html = '<div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:6px">';
+  arr.forEach(([k,v]) => {
+    const pv = prevG[k] || 0;
+    const dp = Math.round((v - pv) / pv * 100);
+    const tag = dp > 0 ? `<span class="delta-up">↑${dp}%</span>` : (dp < 0 ? `<span class="delta-down">↓${Math.abs(dp)}%</span>` : '<span class="delta-flat">持平</span>');
+    html += `<div class="delta-row"><span>${esc(k)}</span><span>${money(v)} ${tag} <span class="muted">上月 ${money(pv)}</span></span></div>`;
+  });
+  return html + '</div>';
+}
+
+/* ---------- 金额滚动动画 ---------- */
+function cssVar(name, fallback){
+  try { const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim(); return v || fallback; }
+  catch(e){ return fallback; }
+}
+function animMoney(el, val){
+  if (!el) return;
+  const to = Number(val) || 0;
+  const from = Number(el.dataset.mv || 0);
+  el.dataset.mv = to;
+  if (Math.abs(to - from) < 0.005 || !window.requestAnimationFrame) { el.textContent = money(to); return; }
+  const t0 = performance.now(); const dur = 520;
+  function step(now){
+    const p = Math.min(1, (now - t0) / dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = money(from + (to - from) * e);
+    if (p < 1) requestAnimationFrame(step); else el.textContent = money(to);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- 预算日均可用 + 燃尽线 ---------- */
+function renderBudgetInsight(out, m){
+  const host = document.getElementById('budgetInsight');
+  if (!host) return;
+  if (!data.budget) { host.innerHTML = ''; return; }
+  const y = Number(m.slice(0,4)), mo = Number(m.slice(5,7));
+  const daysInMonth = new Date(y, mo, 0).getDate();
+  const isNow = m === monthNow();
+  const todayD = new Date().getDate();
+  const daysLeft = isNow ? Math.max(1, daysInMonth - todayD + 1) : daysInMonth;
+  const remain = data.budget - out;
+  const perDay = Math.max(0, remain / daysLeft);
+  const idealDay = data.budget / daysInMonth;
+  const tone = remain <= 0 ? '#e05b62' : (perDay < idealDay * 0.6 ? '#e08a2e' : '#159b72');
+  const daily = {};
+  monthEntries(m).filter(x=>x.type==='支出').forEach(x => { daily[x.date] = (daily[x.date]||0) + x.amount; });
+  const upto = isNow ? todayD : daysInMonth;
+  let cum = 0; const actual = [];
+  for (let d = 1; d <= upto; d++) {
+    cum += daily[`${m}-${String(d).padStart(2,'0')}`] || 0;
+    actual.push(cum);
+  }
+  const W = 320, H = 50, P = 6;
+  const maxV = Math.max(data.budget, cum, 1);
+  const xp = i => P + (W - 2*P) * (i / Math.max(1, daysInMonth - 1));
+  const yv = v => H - P - (H - 2*P) * (v / maxV);
+  const ideal = Array.from({length: daysInMonth}, (_, i) => data.budget * (i+1) / daysInMonth);
+  const idealPts = ideal.map((v,i) => `${xp(i).toFixed(1)},${yv(v).toFixed(1)}`).join(' ');
+  const actPts = actual.map((v,i) => `${xp(i).toFixed(1)},${yv(v).toFixed(1)}`).join(' ');
+  host.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;gap:8px">
+      <span class="muted">日均可用</span>
+      <b id="budgetDaily" style="font-size:18px;color:${tone}" data-mv="0">¥0.00</b>
+      <span class="muted">${remain<=0?'已超预算':`剩 ${daysLeft} 天`}</span>
+    </div>
+    <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:50px;margin-top:6px" preserveAspectRatio="none">
+      <polyline points="${idealPts}" fill="none" stroke="rgba(135,145,163,.6)" stroke-width="1.3" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>
+      ${actual.length > 1
+        ? `<polyline points="${actPts}" fill="none" stroke="${tone}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`
+        : `<circle cx="${xp(0).toFixed(1)}" cy="${yv(actual[0]||0).toFixed(1)}" r="3.2" fill="${tone}"/>`}
+    </svg>
+    <div class="muted" style="font-size:12px">虚线=预算均匀消耗 · 实线=实际累计${backupNote(perDay, idealDay)}</div>`;
+  animMoney(document.getElementById('budgetDaily'), perDay);
+}
+function backupNote(perDay, idealDay){
+  if (perDay <= 0) return '，已超出总预算';
+  const diff = perDay - idealDay;
+  if (diff >= 0) return `，比匀速多 ${money(diff)}/天`;
+  return `，比匀速少 ${money(Math.abs(diff))}/天`;
+}
+
+/* ---------- 月历热力图 ---------- */
+function renderHeatmap(m, list){
+  const el = document.getElementById('heatmap');
+  if (!el) return;
+  const y = Number(m.slice(0,4)), mo = Number(m.slice(5,7));
+  const daysInMonth = new Date(y, mo, 0).getDate();
+  const firstDow = (new Date(y, mo-1, 1).getDay() + 6) % 7; // 周一为 0
+  const daily = {};
+  list.filter(x=>x.type==='支出').forEach(x => { daily[x.date] = (daily[x.date]||0) + x.amount; });
+  const vals = Object.values(daily);
+  const max = Math.max(...vals, 1);
+  const avg = vals.reduce((a,b)=>a+b,0) / (vals.length || 1);
+  const accent = getTheme().accent || '#315efb';
+  const rgb = hexToRgb(accent) || { r:49,g:94,b:251 };
+  let html = ['一','二','三','四','五','六','日'].map(d => `<div class="heat-dow">${d}</div>`).join('');
+  for (let i = 0; i < firstDow; i++) html += '<div class="heat-cell empty-cell"></div>';
+  const nowStr = today();
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${m}-${String(d).padStart(2,'0')}`;
+    const v = daily[ds] || 0;
+    const ratio = v / max;
+    const alpha = v ? (0.16 + 0.72 * Math.pow(ratio, 0.7)) : 0;
+    const bg = v ? `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha.toFixed(2)})` : '';
+    const dark = alpha > 0.55;
+    const amtTxt = v ? (v >= 100 ? Math.round(v) : Math.round(v*10)/10) : '';
+    html += `<div class="heat-cell${ds===nowStr?' today':''}" style="${bg?`background:${bg};`:''}${dark?'color:#fff':''}" title="${ds} 支出 ${money(v)}" onclick="jumpToDate('${ds}')">
+      <span class="hc-day">${d}</span>${v?`<span class="hc-amt">${amtTxt}</span>`:''}
+    </div>`;
+  }
+  el.innerHTML = html;
+  const lg = document.getElementById('heatLegend');
+  if (lg) {
+    lg.innerHTML = `<div class="lg"><i style="background:rgba(${rgb.r},${rgb.g},${rgb.b},.2)"></i>少</div>
+      <div class="lg"><i style="background:rgba(${rgb.r},${rgb.g},${rgb.b},.55)"></i>中</div>
+      <div class="lg"><i style="background:rgba(${rgb.r},${rgb.g},${rgb.b},.9)"></i>多</div>
+      <div class="lg">日均 ${money(avg)}</div>`;
+  }
+  const hint = document.getElementById('heatHint');
+  if (hint) hint.textContent = max > 1 ? `最高一天 ${money(max)}` : '点击格子看当天账单';
+}
+function jumpToDate(ds){
+  document.getElementById('searchStartDate').value = ds;
+  document.getElementById('searchEndDate').value = ds;
+  document.getElementById('searchKeyword').value = '';
+  show('records');
+  renderRecords();
+  toast('已筛选 ' + ds.slice(5) + ' 的账单');
 }
 
 function renderRanking(out, budget) {
@@ -1148,25 +2288,7 @@ function renderYearStats() {
     if (mo >= 0 && mo < 12) monthlyData[mo] += x.amount;
   });
 
-  if (yearBarInstance) yearBarInstance.destroy();
-  yearBarInstance = new Chart(document.getElementById('yearBarChart'), {
-    type: 'bar',
-    data: {
-      labels: ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'],
-      datasets: [{
-        label: '月支出',
-        data: monthlyData,
-        backgroundColor: '#315efb',
-        borderRadius: 4
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true } }
-    }
-  });
+  renderYearBars(document.getElementById('yearBarBox'), monthlyData);
 
   const tree = {};
   list.filter(x => x.type === '支出').forEach(x => {
@@ -1191,41 +2313,144 @@ function renderMonthCharts(m){
     const top = x.category.split('/')[0];
     groups[top] = (groups[top]||0) + x.amount;
   });
-  const labels = Object.keys(groups);
-  const dataValues = Object.values(groups);
-  const colors = ['#315efb', '#159b72', '#e08a2e', '#e05b62', '#7c5cff', '#0ea5b7', '#f472b6', '#a3e635'];
+  const total = list.reduce((a,x)=>a+x.amount,0);
+  renderDonut(groups, total, m);
+  renderTrendChart(m);
+}
 
-  if (pieChartInstance) pieChartInstance.destroy();
-  if (labels.length) {
-    pieChartInstance = new Chart(document.getElementById('pieChart'), {
-      type: 'doughnut',
-      data: { labels, datasets: [{ data: dataValues, backgroundColor: colors }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: {size: 10} } } } }
-    });
-  }
+let trendRange = 7;
+function setTrendRange(n, el){
+  trendRange = n;
+  document.querySelectorAll('#stats .trend-tabs button').forEach(b=>b.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderTrendChart(document.getElementById('month').value || monthNow());
+}
 
-  const daily = {};
-  list.forEach(x => { daily[x.date] = (daily[x.date]||0) + x.amount; });
-  const last7Days = [];
-  for (let i=6; i>=0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-    last7Days.push({ date: ds, amount: daily[ds] || 0 });
+/* ---------- 环形图（纯 SVG） ---------- */
+function chartColors(){
+  const t = getTheme();
+  const base = (t.chart && t.chart.length === 6) ? t.chart : THEME_PRESETS[0].chart;
+  return base;
+}
+function arcPath(cx, cy, r, r2, a0, a1){
+  const p = (a, rad) => [cx + rad*Math.cos(a), cy + rad*Math.sin(a)];
+  const [x0,y0] = p(a0,r), [x1,y1] = p(a1,r), [x2,y2] = p(a1,r2), [x3,y3] = p(a0,r2);
+  const large = (a1 - a0) > Math.PI ? 1 : 0;
+  return `M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} A${r2},${r2} 0 ${large} 0 ${x3.toFixed(1)},${y3.toFixed(1)} Z`;
+}
+function renderDonut(groups, total, m){
+  const box = document.getElementById('donutBox');
+  const lg = document.getElementById('donutLegend');
+  const hint = document.getElementById('donutHint');
+  if (!box) return;
+  const items = Object.entries(groups).sort((a,b)=>b[1]-a[1]);
+  if (!items.length || total <= 0){
+    box.innerHTML = '<div class="empty-stat">本月还没有支出</div>';
+    if (lg) lg.innerHTML = '';
+    if (hint) hint.textContent = '';
+    return;
   }
-  
-  if (lineChartInstance) lineChartInstance.destroy();
-  lineChartInstance = new Chart(document.getElementById('lineChart'), {
-    type: 'line',
-    data: {
-      labels: last7Days.map(x => x.date.slice(5)),
-      datasets: [{
-        label: '日支出', data: last7Days.map(x => x.amount),
-        borderColor: '#315efb', backgroundColor: '#315efb33', fill: true, tension: 0.3, pointRadius: 3
-      }]
-    },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+  const merged = items.slice(0,6);
+  const rest = items.slice(6).reduce((a,[,v])=>a+v,0);
+  if (rest > 0) {
+    const idx = merged.findIndex(([k]) => k === '其他');
+    if (idx >= 0) merged[idx][1] += rest;
+    else merged.push(['其他', rest]);
+  }
+  const colors = chartColors();
+  let a = -Math.PI/2;
+  const cx = 88, cy = 88, R = 70, Ri = 48;
+  let arcs = '';
+  merged.forEach(([k,v], i) => {
+    const ang = v / total * Math.PI * 2;
+    const gap = Math.min(0.05, ang * 0.15);
+    arcs += `<path d="${arcPath(cx,cy,R,Ri,a+gap/2,a+ang-gap/2)}" fill="${colors[i%colors.length]}" opacity=".92"/>`;
+    a += ang;
   });
+  const pctTop = Math.round(merged[0][1]/total*100);
+  box.innerHTML = `
+   <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+     <div style="position:relative;flex:none;width:164px;height:164px">
+       <svg viewBox="0 0 176 176" class="chart-svg" style="width:164px;height:164px">
+         ${arcs}
+         <circle cx="${cx}" cy="${cy}" r="42" fill="rgba(255,255,255,.08)" stroke="none"/>
+       </svg>
+       <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;gap:1px">
+         <span class="muted" style="font-size:10.5px">本月支出</span>
+         <b style="font-size:13.5px;letter-spacing:-.2px">${money(total)}</b>
+         <span class="muted" style="font-size:10.5px">最大一项 ${pctTop}%</span>
+       </div>
+     </div>
+     <div style="flex:1;min-width:150px">${merged.map(([k,v],i)=>`
+        <div style="display:flex;align-items:center;gap:7px;font-size:13px;margin:6px 0">
+          <i style="width:9px;height:9px;border-radius:3px;background:${colors[i%colors.length]};flex:none"></i>
+          <span style="flex:1;color:var(--ink)">${esc(k)}</span>
+          <span class="muted">${Math.round(v/total*100)}%</span>
+          <b style="font-variant-numeric:tabular-nums">${money(v)}</b>
+        </div>`).join('')}</div>
+   </div>`;
+  if (lg) lg.innerHTML = '';
+  if (hint) hint.textContent = `${items.length} 个分类`;
+}
+
+/* ---------- 趋势线（纯 SVG） ---------- */
+function renderTrendChart(m){
+  const box = document.getElementById('trendBox');
+  const hint = document.getElementById('trendHint');
+  if (!box) return;
+  const y = Number(m.slice(0,4)), mo = Number(m.slice(5,7));
+  const daysInMonth = new Date(y, mo, 0).getDate();
+  const isNow = m === monthNow();
+  const anchorDay = isNow ? new Date().getDate() : daysInMonth;
+  const daily = {};
+  monthEntries(m).filter(x=>x.type==='支出').forEach(x => { daily[x.date] = (daily[x.date]||0) + x.amount; });
+  const series = [];
+  for (let i = trendRange-1; i >= 0; i--) {
+    const d = new Date(y, mo-1, anchorDay - i);
+    const ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    series.push({ date: ds, amount: daily[ds] || 0 });
+  }
+  const max = Math.max(...series.map(x=>x.amount), 1);
+  const avg = series.reduce((a,x)=>a+x.amount,0) / series.length;
+  const W = 340, H = 150, PL = 8, PR = 8, PT = 16, PB = 22;
+  const x = i => PL + (W-PL-PR) * (series.length === 1 ? 0.5 : i/(series.length-1));
+  const yv = v => H-PB - (H-PT-PB) * (v/max);
+  const colors = chartColors();
+  const ink = cssVar('--ink', '#172033');
+  const muted = cssVar('--muted', '#5c6779');
+  const line = series.map((p,i)=>`${x(i).toFixed(1)},${yv(p.amount).toFixed(1)}`).join(' ');
+  const area = `M${x(0).toFixed(1)},${(H-PB).toFixed(1)} L${line.split(' ').join(' L')} L${x(series.length-1).toFixed(1)},${(H-PB).toFixed(1)} Z`;
+  const maxIdx = series.reduce((best,p,i)=> p.amount > series[best].amount ? i : best, 0);
+  const labels = series.map((p,i)=> (i===0 || i===series.length-1 || (trendRange<=7) || i===maxIdx) ?
+    `<text x="${x(i)}" y="${H-6}" font-size="9" fill="${muted}" text-anchor="${i===0?'start':(i===series.length-1?'end':'middle')}">${p.date.slice(5)}</text>` : '').join('');
+  box.innerHTML = `
+   <svg viewBox="0 0 ${W} ${H}" class="chart-svg" style="height:${H}px" preserveAspectRatio="none">
+     <path d="${area}" fill="${colors[0]}" opacity=".10"/>
+     <polyline points="${line}" fill="none" stroke="${colors[0]}" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+     ${series.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${yv(p.amount).toFixed(1)}" r="${i===maxIdx&&p.amount>0?4:2.6}" fill="${colors[0]}" opacity="${i===maxIdx?1:.65}"/>`).join('')}
+     ${series[maxIdx].amount>0 ? `<text x="${Math.min(W-42, Math.max(16, x(maxIdx)))}" y="${Math.max(12, yv(series[maxIdx].amount)-8)}" font-size="10" fill="${ink}" text-anchor="middle">${money(series[maxIdx].amount)}</text>` : ''}
+     ${labels}
+   </svg>`;
+  if (hint) hint.textContent = `近 ${trendRange} 天合计 ${money(series.reduce((a,x)=>a+x.amount,0))} · 日均 ${money(avg)}${series[maxIdx].amount? ` · 峰值 ${money(series[maxIdx].amount)}（${series[maxIdx].date.slice(5)}）`:''}`;
+}
+
+/* ---------- 全年柱状图（纯 SVG） ---------- */
+function renderYearBars(box, monthlyData){
+  if (!box) return;
+  const colors = chartColors();
+  const muted = cssVar('--muted', '#5c6779');
+  const max = Math.max(...monthlyData, 1);
+  const W = 340, H = 180, PB = 20, PT = 12;
+  const bw = (W - 20) / 12;
+  let bars = '', labels = '';
+  monthlyData.forEach((v, i) => {
+    const h = (H-PB-PT) * (v/max);
+    const xx = 10 + i*bw + 3;
+    bars += `<rect x="${xx}" y="${(H-PB-h).toFixed(1)}" width="${(bw-6).toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${colors[i%colors.length]}" opacity="${v?0.92:0.15}"/>`;
+    labels += `<text x="${(xx+(bw-6)/2).toFixed(1)}" y="${H-6}" font-size="9" fill="${muted}" text-anchor="middle">${i+1}</text>`;
+    if (v > 0) bars += `<text x="${(xx+(bw-6)/2).toFixed(1)}" y="${Math.max(10,(H-PB-h-4)).toFixed(1)}" font-size="8" fill="${muted}" text-anchor="middle">${Math.round(v/1000*10)/10}k</text>`;
+  });
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="chart-svg" preserveAspectRatio="none" style="height:180px">${bars}${labels}</svg>`;
 }
 
 function renderCatTree(containerId, entries, typeStr, total) {
@@ -1282,9 +2507,18 @@ function show(id, el){
     [...document.querySelectorAll('.nav button')].find(x=>x.textContent.includes(map[id])).classList.add('active');
   }
   document.getElementById('fab').classList.toggle('hidden', id==='settings');
+  // 首屏错峰淡入
+  const cards = [...document.querySelectorAll('#' + id + ' .card, #' + id + ' .stat-card')];
+  cards.forEach((c, i) => {
+    c.style.animation = 'none';
+    void c.offsetWidth;
+    c.style.animation = '';
+    c.style.animationDelay = (Math.min(i, 7) * 45) + 'ms';
+  });
   if (id==='settings') {
     document.getElementById('budgetInput').value = data.budget || '';
     refreshThemePreview();
+    applyAppearanceAdvanced();
     renderQuickSettings();
     renderRecurringList();
     renderRecCatSelect();
@@ -1302,6 +2536,16 @@ function show(id, el){
 
 const ACCENT_PRESETS = ['#315efb','#159b72','#7c5cff','#e08a2e','#e05b62','#0ea5b7'];
 const BG_PRESETS = ['#f4f6fa','#ffffff','#eef2f8','#f7f3ee','#f3f7f2','#faf5ff'];
+const TEXT_PRESETS = ['#172033','#ffffff','#44516a','#f2f5fa'];
+
+const THEME_PRESETS = [
+  { id:'indigo', name:'靛蓝', accent:'#315efb', bg:'#f4f6fa', chart:['#315efb','#159b72','#e08a2e','#e05b62','#7c5cff','#0ea5b7'] },
+  { id:'mint',   name:'薄荷', accent:'#0f9d8c', bg:'#f2f8f6', chart:['#0f9d8c','#3b82f6','#f0a83c','#ef6a6a','#8b5cf6','#22c55e'] },
+  { id:'sunset', name:'日落', accent:'#f26b3a', bg:'#fbf4f0', chart:['#f26b3a','#f2a444','#e0455c','#6b7cff','#25a18e','#a3694f'] },
+  { id:'rose',   name:'玫瑰', accent:'#e0568a', bg:'#fdf3f7', chart:['#e0568a','#f08a68','#9b6cf0','#3ba7e0','#2fbf8a','#f2b23c'] },
+  { id:'forest', name:'森林', accent:'#3f7d58', bg:'#f3f8f4', chart:['#3f7d58','#7ba05b','#c9a227','#4a8ea8','#b0674b','#8a8f4e'] },
+  { id:'night',  name:'深空', accent:'#5b8def', bg:'#0f1420', chart:['#5b8def','#38c9a8','#f0b23c','#ef6a83','#a78bfa','#4dd0e1'] }
+];
 
 function getTheme(){ return loadStorage(THEME_KEY, { images: [] }); }
 function saveTheme(t){ localStorage.setItem(THEME_KEY, JSON.stringify(t)); }
@@ -1334,22 +2578,63 @@ function applyTheme(){
   }
   
   document.documentElement.style.setProperty('--theme-overlay', t.overlay ?? 0.85);
-  document.documentElement.style.setProperty('--card-alpha', t.bgMode === 'clear' ? 0.55 : (t.bgMode === 'wallpaper' ? 0.08 : 1));
+  document.documentElement.style.setProperty('--card-alpha', t.bgMode === 'clear' ? 0.55 : (t.bgMode === 'wallpaper' ? 0.08 : (t.bgMode === 'glass' ? (t.glassAlpha ?? 0.18) : 1)));
   document.documentElement.style.setProperty('--bg-blur', (t.bgBlur || 0) + 'px');
+
+  // 字体颜色与透明度
+  const textColor = t.textColor || '';
+  const textAlpha = t.textAlpha ?? 1;
+  const lightText = textColor ? getLuminance(textColor) > 0.6 : false;
+  if (textColor) {
+    document.documentElement.style.setProperty('--ink', hexToRgba(textColor, textAlpha));
+    document.documentElement.style.setProperty('--muted', hexToRgba(textColor, Math.max(0.62, textAlpha * 0.85)));
+  } else {
+    document.documentElement.style.removeProperty('--ink');
+    document.documentElement.style.removeProperty('--muted');
+  }
+  document.body.classList.toggle('text-custom', !!textColor);
+  document.body.classList.toggle('text-light', lightText);
+
+  // 液态玻璃参数（浅色文字或深色主题时自动转深色磨砂，保证可读）
+  const darkPreset = getLuminance(t.bg || ((t.autoDark !== false && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? '#0f1420' : '#f4f6fa')) < 0.3;
+  const inkLight = lightText || (!textColor && darkPreset);
+  const glassA = inkLight ? Math.max(t.glassAlpha ?? 0.18, 0.28) : (t.glassAlpha ?? 0.18);
+  document.documentElement.style.setProperty('--glass-rgb', inkLight ? '15,23,42' : '255,255,255');
+  document.documentElement.style.setProperty('--glass-a', glassA);
+  document.documentElement.style.setProperty('--glass-hi', Math.min(0.9, glassA + 0.16));
+  document.documentElement.style.setProperty('--glass-lo', Math.max(0.02, glassA - 0.06));
+  document.documentElement.style.setProperty('--glass-blur', (t.glassBlur ?? 24) + 'px');
   
   const accent = t.accent || '#315efb';
-  const bg = t.bg || '#f4f6fa';
+  const autoDark = t.autoDark !== false;
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  let bg = t.bg;
+  if (!bg) bg = (autoDark && sysDark) ? '#0f1420' : '#f4f6fa';
+  const bgLum = getLuminance(bg);
+  const darkBg = bgLum < 0.3;
   document.documentElement.style.setProperty('--accent', accent);
   document.documentElement.style.setProperty('--bg', bg);
+  document.body.classList.toggle('theme-dark', darkBg && !lightText);
+
+  // 图表配色跟随主题
+  const palette = (t.chart && t.chart.length === 6) ? t.chart : (THEME_PRESETS.find(p => p.accent === accent)?.chart || THEME_PRESETS[0].chart);
+  palette.forEach((c, i) => document.documentElement.style.setProperty('--chart-' + (i+1), c));
+  // 深色底且未自定义字色时，正文自动转浅色
+  if (!textColor && darkBg) {
+    document.documentElement.style.setProperty('--ink', '#e8edf5');
+    document.documentElement.style.setProperty('--muted', '#a7b3c6');
+  }
   
   const topBgSolid = mixColor(accent, '#0f172a', 0.6);
-  const isClear = t.bgMode === 'clear' || t.bgMode === 'wallpaper';
-  const topBg = isClear ? hexToRgba(topBgSolid, 0.5) : topBgSolid;
+  const isClear = t.bgMode === 'clear' || t.bgMode === 'wallpaper' || t.bgMode === 'glass';
+  const topBg = t.bgMode === 'glass' ? hexToRgba(topBgSolid, 0.22)
+    : (isClear ? hexToRgba(topBgSolid, 0.5) : topBgSolid);
   const lum = getLuminance(topBgSolid);
   const topText = lum > 0.6 ? '#172033' : '#ffffff';
   const topLabel = lum > 0.6 ? '#5a6478' : 'rgba(255,255,255,0.7)';
   const statBgSolid = mixColor(accent, '#1e293b', 0.5);
-  const statBg = isClear ? hexToRgba(statBgSolid, 0.4) : statBgSolid;
+  const statBg = t.bgMode === 'glass' ? hexToRgba(statBgSolid, 0.2)
+    : (isClear ? hexToRgba(statBgSolid, 0.4) : statBgSolid);
   const statText = getLuminance(statBgSolid) > 0.6 ? '#172033' : '#ffffff';
   
   document.documentElement.style.setProperty('--top-bg', topBg);
@@ -1359,16 +2644,62 @@ function applyTheme(){
   document.documentElement.style.setProperty('--stat-text', statText);
   
   const c = hexToRgb(bg);
-  if (c) {
-    const ov = t.bgMode === 'wallpaper' ? 0.15 : (t.overlay ?? 0.85);
+  if (t.bgMode === 'glass') {
+    // 液态玻璃：整页不再压色，壁纸原样显现，只有卡片自己做磨砂
+    document.documentElement.style.setProperty('--theme-overlay-rgba', 'rgba(0,0,0,0)');
+  } else if (lightText) {
+    // 浅色文字：整体压一层深色底，标题、说明文字也清晰；覆盖层滑杆仍可微调深浅
+    const ov = Math.max(0.35, Math.min(0.8, 0.3 + (t.overlay ?? 0.85) * 0.3));
+    document.documentElement.style.setProperty('--theme-overlay-rgba', `rgba(8,12,20,${ov.toFixed(2)})`);
+  } else if (c) {
+    const ov = t.bgMode === 'wallpaper' ? 0.15
+      : (t.bgMode === 'glass' ? Math.min(0.5, (t.overlay ?? 0.85) * 0.4) : (t.overlay ?? 0.85));
     document.documentElement.style.setProperty('--theme-overlay-rgba', `rgba(${c.r},${c.g},${c.b},${ov})`);
   }
   document.body.classList.toggle('wallpaper-priority', t.bgMode === 'wallpaper');
   document.body.classList.toggle('mode-clear', t.bgMode === 'clear');
   document.body.classList.toggle('mode-wallpaper', t.bgMode === 'wallpaper');
+  document.body.classList.toggle('mode-glass', t.bgMode === 'glass');
   
   refreshThemePreview();
   renderColorSwatches();
+  renderPresetGrid();
+}
+
+/* 主题预设列表 */
+function renderPresetGrid(){
+  const el = document.getElementById('presetGrid');
+  if (!el) return;
+  const t = getTheme();
+  const accent = t.accent || '#315efb';
+  const bg = t.bg || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? '#0f1420' : '#f4f6fa');
+  el.innerHTML = THEME_PRESETS.map(p => {
+    const active = p.accent.toLowerCase() === accent.toLowerCase();
+    const grad = `linear-gradient(135deg, ${p.accent} 0%, ${p.accent} 42%, ${p.bg} 42%, ${p.bg} 100%)`;
+    return `<div class="preset-tile ${active?'active':''}" onclick="applyPreset('${p.id}')">
+      <div class="pv" style="background:${grad}"></div>
+      <b>${p.name}</b>
+    </div>`;
+  }).join('');
+  const btn = document.getElementById('autoDarkBtn');
+  if (btn) btn.textContent = (t.autoDark !== false) ? '开' : '关';
+}
+function applyPreset(id){
+  const p = THEME_PRESETS.find(x => x.id === id);
+  if (!p) return;
+  const t = getTheme();
+  const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  t.accent = p.accent; t.chart = p.chart.slice();
+  if (t.autoDark !== false && sysDark) delete t.bg; else t.bg = p.bg;
+  delete t.bgOverride;
+  saveTheme(t); applyTheme(); renderAppearance();
+  toast('已切换到「' + p.name + '」主题');
+}
+function toggleAutoDark(){
+  const t = getTheme();
+  t.autoDark = (t.autoDark === false);
+  saveTheme(t); applyTheme(); renderAppearance();
+  toast('跟随系统深浅色：' + (t.autoDark ? '开' : '关'));
 }
 
 function hexToRgba(hex, alpha){
@@ -1408,35 +2739,136 @@ function refreshThemePreview(){
   if (blurR) blurR.value = t.bgBlur || 0;
   const blurV = document.getElementById('blurVal');
   if (blurV) blurV.textContent = (t.bgBlur || 0) + 'px';
-  
-  const modeDefault = document.getElementById('modeDefault');
-  const modeClear = document.getElementById('modeClear');
-  const modeWallpaper = document.getElementById('modeWallpaper');
-  if (modeDefault && modeClear && modeWallpaper) {
-    modeDefault.classList.toggle('active', (t.bgMode || 'default') === 'default');
-    modeClear.classList.toggle('active', t.bgMode === 'clear');
-    modeWallpaper.classList.toggle('active', t.bgMode === 'wallpaper');
+
+  const gaR = document.getElementById('glassAlphaRange');
+  if (gaR) gaR.value = t.glassAlpha ?? 0.18;
+  const gaV = document.getElementById('glassAlphaVal');
+  if (gaV) gaV.textContent = Math.round((t.glassAlpha ?? 0.18) * 100) + '%';
+
+  renderAppearance();
+}
+
+/* 外观卡：状态同步 + 预览 */
+const TEXT_TONE_DARK = '#17233a';
+function hasWallpaper(){ const t = getTheme(); return !!(t.image || (t.images && t.images.length)); }
+function renderAppearance(){
+  const t = getTheme();
+  const accent = t.accent || '#315efb';
+  const dot = document.getElementById('apDot');
+  if (dot) dot.style.background = accent;
+
+  const preset = THEME_PRESETS.find(p => p.accent.toLowerCase() === accent.toLowerCase());
+  const dark = document.body.classList.contains('theme-dark');
+  const sum = document.getElementById('appearanceSummary');
+  if (sum) sum.textContent = (preset ? preset.name : '自定义') + ' · ' + (dark ? '深色' : '浅色') + (t.bgMode === 'glass' ? ' · 玻璃' : '');
+
+  renderPresetGrid();
+
+  // 玻璃开关
+  const on = t.bgMode === 'glass';
+  const sw = document.getElementById('glassSwitch');
+  if (sw) {
+    sw.classList.toggle('on', on);
+    sw.classList.toggle('noimg', !hasWallpaper());
+    sw.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
+  const gaRow = document.getElementById('glassAlphaRow');
+  if (gaRow) gaRow.classList.toggle('hidden', !(on && hasWallpaper()));
+
+  // 背景模式（底层模式）
+  const base = t.baseMode || (t.bgMode && t.bgMode !== 'glass' ? t.bgMode : 'default');
+  const map = { default: 'modeDefault', clear: 'modeClear', wallpaper: 'modeWallpaper' };
+  Object.keys(map).forEach(k => {
+    const b = document.getElementById(map[k]);
+    if (b) b.classList.toggle('active', base === k);
+  });
+
+  // 文字色调
+  const tc = (t.textColor || '').toLowerCase();
+  document.querySelectorAll('.tone-row button').forEach(b => {
+    const tone = b.dataset.tone;
+    const act = (tone === 'auto' && !tc) || (tone === 'light' && tc === '#ffffff') || (tone === 'dark' && tc === TEXT_TONE_DARK.toLowerCase());
+    b.classList.toggle('active', act);
+  });
+
   renderColorSwatches();
+}
+function setTextTone(tone){
+  const t = getTheme();
+  if (tone === 'auto') { delete t.textColor; t.textAlpha = 1; }
+  else if (tone === 'light') { t.textColor = '#ffffff'; t.textAlpha = 1; }
+  else { t.textColor = TEXT_TONE_DARK; t.textAlpha = 1; }
+  saveTheme(t); applyTheme(); renderAppearance();
+  toast(tone === 'auto' ? '文字跟随主题' : tone === 'light' ? '文字改为浅色' : '文字改为深色');
+}
+
+function toggleGlass(){
+  const t = getTheme();
+  if (t.bgMode === 'glass') {
+    t.bgMode = t.baseMode || (hasWallpaper() ? 'wallpaper' : 'default');
+    saveTheme(t); applyTheme(); renderAppearance();
+    toast('液态玻璃已关闭');
+    return;
+  }
+  if (!hasWallpaper()) { toast('先加一张壁纸，再开液态玻璃'); return; }
+  t.baseMode = t.bgMode || 'default';
+  t.bgMode = 'glass';
+  saveTheme(t); applyTheme(); renderAppearance();
+  toast('液态玻璃已开启');
+}
+
+function setBgModeBase(mode){
+  const t = getTheme();
+  t.baseMode = mode;
+  if (t.bgMode !== 'glass') t.bgMode = mode;
+  saveTheme(t); applyTheme(); renderAppearance();
+}
+
+function toggleAppearanceAdvanced(){
+  const box = document.getElementById('appearanceAdvanced');
+  if (!box) return;
+  const open = box.classList.contains('hidden');
+  box.classList.toggle('hidden', !open);
+  applyAppearanceAdvanced(open);
+  try { localStorage.setItem('jianzhang_app_adv_open', open ? '1' : '0'); } catch(e){}
+}
+function applyAppearanceAdvanced(forceOpen){
+  let open = typeof forceOpen === 'boolean' ? forceOpen : false;
+  if (typeof forceOpen !== 'boolean') { try { open = localStorage.getItem('jianzhang_app_adv_open') === '1'; } catch(e){} }
+  const box = document.getElementById('appearanceAdvanced');
+  const head = document.getElementById('appAdvHead');
+  const btn = document.getElementById('appAdvBtn');
+  const txt = document.getElementById('appAdvText');
+  if (box) box.classList.toggle('hidden', !open);
+  if (head) head.classList.toggle('open', open);
+  if (txt) txt.textContent = open ? '收起' : '展开';
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
 }
 
 function renderColorSwatches(){
   const t = getTheme();
   const accent = t.accent || '#315efb';
-  const bg = t.bg || '#f4f6fa';
   const accentEl = document.getElementById('accentSwatches');
   if (accentEl) {
     accentEl.innerHTML = ACCENT_PRESETS.map(c => `<div class="swatch ${c===accent?'active':''}" style="background:${c}" onclick="setAccent('${c}')"></div>`).join('') + `<input type="color" value="${accent}" onchange="setAccent(this.value)" title="自定义">`;
   }
-  const bgEl = document.getElementById('bgSwatches');
-  if (bgEl) {
-    bgEl.innerHTML = BG_PRESETS.map(c => `<div class="swatch ${c===bg?'active':''}" style="background:${c}" onclick="setBgColor('${c}')"></div>`).join('') + `<input type="color" value="${bg}" onchange="setBgColor(this.value)" title="自定义">`;
-  }
 }
 
-function setAccent(c){ const t = getTheme(); t.accent = c; saveTheme(t); applyTheme(); toast('主题色更新'); }
-function setBgColor(c){ const t = getTheme(); t.bg = c; saveTheme(t); applyTheme(); toast('背景色更新'); }
-function setBgMode(mode){ const t = getTheme(); t.bgMode = mode; saveTheme(t); applyTheme(); toast('模式已切换'); }
+function setAccent(c){ const t = getTheme(); t.accent = c; saveTheme(t); applyTheme(); renderAppearance(); toast('强调色更新'); }
+function setBgMode(mode){ const t = getTheme(); t.bgMode = mode; saveTheme(t); applyTheme(); renderAppearance(); toast(mode === 'glass' ? '已切换液态玻璃' : '模式已切换'); }
+function setGlassAlpha(v){
+  const t = getTheme(); t.glassAlpha = Number(v);
+  const label = document.getElementById('glassAlphaVal');
+  if (label) label.textContent = Math.round(Number(v) * 100) + '%';
+  saveTheme(t); applyTheme();
+}
+function setTextColor(c){
+  const t = getTheme();
+  if (c) t.textColor = c; else delete t.textColor;
+  saveTheme(t); applyTheme();
+  toast(c ? '字体颜色已更新' : '字体颜色已恢复自动');
+}
+function setTextAlpha(v){ const t = getTheme(); t.textAlpha = Number(v); saveTheme(t); applyTheme(); }
 function openThemePicker(){ show('settings'); }
 
 
@@ -1501,8 +2933,18 @@ function removeWallpaperImage(index) {
   }
 }
 
-function setOverlay(v){ const t = getTheme(); t.overlay = Number(v); saveTheme(t); applyTheme(); }
-function setBlur(v){ const t = getTheme(); t.bgBlur = Number(v); saveTheme(t); applyTheme(); }
+function setOverlay(v){
+  const t = getTheme(); t.overlay = Number(v);
+  const label = document.getElementById('overlayVal');
+  if (label) label.textContent = Math.round(Number(v) * 100) + '%';
+  saveTheme(t); applyTheme();
+}
+function setBlur(v){
+  const t = getTheme(); t.bgBlur = Number(v);
+  const label = document.getElementById('blurVal');
+  if (label) label.textContent = Number(v) + 'px';
+  saveTheme(t); applyTheme();
+}
 function removeTheme(){
   const t = getTheme();
   delete t.images;
@@ -1570,6 +3012,24 @@ function updateCustomIcon(path, icon) {
   toast('图标已更新');
 }
 
+function iconManageOpen(){ try { return localStorage.getItem('jianzhang_icon_open') === '1'; } catch(e){ return false; } }
+function applyIconCollapse(){
+  const card = document.getElementById('iconManageCard');
+  if (!card) return;
+  const open = iconManageOpen();
+  card.classList.toggle('collapsed', !open);
+  const txt = document.getElementById('iconToggleText');
+  if (txt) txt.textContent = open ? '收起' : '展开';
+  const btn = document.getElementById('iconToggleBtn');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function toggleIconManage(){
+  const open = iconManageOpen();
+  try { localStorage.setItem('jianzhang_icon_open', open ? '0' : '1'); } catch(e){}
+  applyIconCollapse();
+  if (!open) renderIconManageList();
+}
+
 function renderIconManageList() {
   const el = document.getElementById('iconManageList');
   if (!el) return;
@@ -1607,7 +3067,7 @@ function renderBudgetSettings() {
   el.innerHTML = tops.map(k => `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
       <span style="width:60px;font-size:13px">${tree[k].icon} ${k}</span>
-      <input type="number" value="${budgets[k]||''}" placeholder="不限制" style="flex:1;padding:6px;border-radius:6px;border:1px solid #e7eaf0;font-size:12px;" onchange="updateCatBudget('${esc(k)}', this.value)">
+      <input type="number" class="cat-budget-input" value="${budgets[k]||''}" placeholder="不限制" onchange="updateCatBudget('${esc(k)}', this.value)">
     </div>
   `).join('');
 }
@@ -1708,12 +3168,15 @@ function renderQuickSettings() {
 
   let html = '';
   quickItems.forEach((q, i) => {
+    if (!allOptions.some(o => o.type === q.type && o.path === q.path)) {
+      allOptions.push({ type: q.type, path: q.path, icon: q.icon || '📁', label: q.label || q.path });
+    }
     html += `
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
         <select style="flex:1;padding:8px;border-radius:8px;border:1px solid #e7eaf0;background:#fafbfc;color:var(--ink);" data-idx="${i}" class="quick-select">
           ${allOptions.map(o => `<option value="${o.type}||${o.path}" ${(o.type===q.type && o.path===q.path)?'selected':''}>${o.icon} ${o.label}</option>`).join('')}
         </select>
-        <button class="secondary" style="padding:8px 12px;min-width:auto;color:#c24d55;" data-del="${i}" class="quick-del-btn">删除</button>
+        <button class="secondary quick-del-btn" style="padding:8px 12px;min-width:auto;color:#c24d55;" data-del="${i}">删除</button>
       </div>
     `;
   });
@@ -1731,7 +3194,7 @@ function renderQuickSettings() {
       const idx = parseInt(this.dataset.idx);
       const [type, path] = this.value.split('||');
       quickItems[idx] = { type, path, icon: iconFor(path, type), label: catLabel(path) };
-      localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+      saveQuick();
       renderQuick();
     };
   });
@@ -1742,7 +3205,7 @@ function renderQuickSettings() {
       if (quickItems.length <= 1) { toast('至少保留一个'); return; }
       const idx = parseInt(this.dataset.del);
       quickItems.splice(idx, 1);
-      localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+      saveQuick();
       renderQuickSettings();
       renderQuick();
       toast('已删除');
@@ -1753,7 +3216,7 @@ function renderQuickSettings() {
 function addQuickItem() {
   if (quickItems.length >= 4) { toast('最多 4 个'); return; }
   quickItems.push({ type:'支出', path:'其他/杂项', icon:'📦', label:'其他' });
-  localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+  saveQuick();
   renderQuickSettings();
   renderQuick();
 }
@@ -1763,56 +3226,380 @@ function updateQuickItem(i, val) {
 }
 
 function resetQuickItems() {
-  quickItems = [
-    { type:'支出', path:'餐饮/午餐', icon:'🍜', label:'午餐' },
-    { type:'支出', path:'购物', icon:'🛍️', label:'购物' },
-    { type:'支出', path:'交通', icon:'🚇', label:'交通' },
-    { type:'收入', path:'工资', icon:'💼', label:'工资' }
-  ];
-  localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+  if (!confirm('确定恢复为默认的四个快捷按钮吗？')) return;
+  quickItems = JSON.parse(JSON.stringify(DEFAULT_QUICK));
+  saveQuick();
   renderQuickSettings();
   renderQuick();
   toast('已恢复默认');
 }
-function resetQuickItems() {
-  if (!confirm('确定恢复为默认的四个快捷按钮吗？')) return;
-  quickItems = [
-    { type:'支出', path:'餐饮/午餐', icon:'🍜', label:'午餐' },
-    { type:'支出', path:'购物', icon:'🛍️', label:'购物' },
-    { type:'支出', path:'交通', icon:'🚇', label:'交通' },
-    { type:'收入', path:'工资', icon:'💼', label:'工资' }
-  ];
-  saveQuick(); renderQuickSettings(); toast('已恢复默认');
+
+/* ============ 数字键盘（算式输入） ============ */
+let kpExpr = '0';
+let kpFresh = false;
+function openKeypad(){
+  const cur = document.getElementById('amountInput').value.trim();
+  kpExpr = cur ? cur.replace(/\*/g,'×').replace(/\//g,'÷') : '0';
+  kpFresh = /^\d+(\.\d+)?$/.test(kpExpr);
+  renderKp();
+  document.getElementById('keypadMask').classList.add('show');
+}
+function keypadClose(){ document.getElementById('keypadMask').classList.remove('show'); }
+function kpPress(ch){
+  let e = kpExpr || '0';
+  const isOp = /[+\-×÷]/.test(ch);
+  if (kpFresh && !isOp) { e = '0'; kpFresh = false; }
+  if (e === '0' && /[0-9]/.test(ch)) e = '';
+  if (e === '0' && ch === '.') e = '';
+  const last = e.slice(-1);
+  if (isOp && /[+\-×÷]/.test(last)) e = e.slice(0, -1);
+  if (isOp && e === '') e = '0';
+  if (ch === '.') {
+    const seg = e.split(/[+\-×÷]/).pop();
+    if (seg.includes('.')) return;
+    if (!seg) e += '0';
+  }
+  e += ch;
+  kpExpr = e;
+  renderKp();
+}
+function kpBack(){ kpFresh = false; kpExpr = (kpExpr.length > 1 ? kpExpr.slice(0, -1) : '0'); renderKp(); }
+function kpClear(){ kpExpr = '0'; kpFresh = false; renderKp(); }
+function kpEqual(){
+  kpFresh = false;
+  const v = evalExpr(kpExpr);
+  if (v === null || !isFinite(v)) { toast('算式不完整'); return; }
+  kpExpr = String(Math.round(v * 100) / 100);
+  renderKp();
+}
+function kpDone(){
+  const v = evalExpr(kpExpr);
+  const amt = (v === null ? 0 : Math.round(v * 100) / 100);
+  if (!amt || amt <= 0) { toast('请输入金额'); return; }
+  document.getElementById('amountInput').value = String(amt);
+  keypadClose();
+  document.getElementById('amountInput').blur();
+}
+function renderKp(){
+  const e = kpExpr || '0';
+  const ex = document.getElementById('kpExpr');
+  const eq = document.getElementById('kpEq');
+  if (ex) ex.textContent = e;
+  if (eq) { const v = evalExpr(e); eq.textContent = (v === null || !isFinite(v)) ? '—' : money(v); }
+}
+function evalExpr(expr){
+  const s = String(expr || '').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\s+/g,'');
+  if (!s || !/[0-9]/.test(s)) return null;
+  let i = 0;
+  const peek = () => s[i];
+  function num(){
+    let st = i;
+    while (i < s.length && /[0-9.]/.test(s[i])) i++;
+    const t = s.slice(st, i);
+    if (!t || !/^\d+(\.\d+)?$/.test(t)) throw new Error('bad');
+    return parseFloat(t);
+  }
+  function factor(){
+    if (peek() === '-' || peek() === '+') { const op = s[i++]; const v = factor(); return op === '-' ? -v : v; }
+    if (peek() === '(') { i++; const v = addSub(); if (peek() === ')') i++; return v; }
+    return num();
+  }
+  function mulDiv(){
+    let v = factor();
+    while (peek() === '*' || peek() === '/') {
+      const op = s[i++]; const r = factor();
+      v = op === '*' ? v * r : v / r;
+    }
+    return v;
+  }
+  function addSub(){
+    let v = mulDiv();
+    while (peek() === '+' || peek() === '-') {
+      const op = s[i++]; const r = mulDiv();
+      v = op === '+' ? v + r : v - r;
+    }
+    return v;
+  }
+  try {
+    const v = addSub();
+    if (i !== s.length) return null;
+    return v;
+  } catch(e) { return null; }
 }
 
-let calcMode = false;
-let calcExpression = '';
-function toggleCalc() {
-  const box = document.getElementById('calcBox');
-  if (!box) return;
-  box.classList.toggle('show');
-  calcMode = box.classList.contains('show');
-  if (calcMode) { const amt = document.getElementById('amountInput').value; calcExpression = amt || '0'; updateCalcDisplay(); }
+/* ============ 一句话记账 ============ */
+const ONELINE_ALIAS = {
+  '早饭':'早餐','早点':'早餐','中饭':'午餐','午饭':'午餐','晚饭':'晚餐','宵夜':'夜宵',
+  '打的':'打车','出租车':'打车','地铁':'公交地铁','公交':'公交地铁','奶茶':'奶茶甜品',
+  '咖啡':'咖啡饮品','饮料':'咖啡饮品','零食':'零食','水果':'水果','买菜':'日用',
+  '话费':'电费','水费':'水费','房租':'房租','外卖':'外卖','聚餐':'聚餐'
+};
+const ONELINE_INCOME_KW = ['收入','工资','发薪','到账','进账','收到','退款','报销','红包','奖金','利息','分红','提现','返现'];
+const ONELINE_ACCOUNT_KW = ['现金','微信','支付宝','银行卡','信用卡','花呗','云闪付','零钱','余额宝'];
+
+function parseOneline(raw){
+  const text = String(raw || '').trim();
+  if (!text) return null;
+  // 金额：取最后一个数字
+  const numMatches = [...text.matchAll(/(\d+(?:\.\d{1,2})?)\s*(元|块钱|块)?/g)];
+  let amount = 0;
+  if (numMatches.length) amount = parseFloat(numMatches[numMatches.length-1][1]) || 0;
+  // 日期
+  let date = null;
+  if (/昨天/.test(text)) date = offsetDate(-1);
+  else if (/前天/.test(text)) date = offsetDate(-2);
+  else if (/今天|刚才/.test(text)) date = today();
+  // 类型
+  const incomeByKw = ONELINE_INCOME_KW.some(k => text.includes(k));
+  const expHit = categoryHit(text, '支出');
+  const incHit = categoryHit(text, '收入');
+  let typeStr = (incomeByKw || (incHit.score > expHit.score && incHit.score > 0)) ? '收入' : '支出';
+  let hit = typeStr === '收入' ? incHit : expHit;
+  if (!hit.score && incHit.score) { typeStr = '收入'; hit = incHit; }
+  // 备注：去掉金额、分类词、账户词、时间词
+  let note = text;
+  note = note.replace(/(\d+(?:\.\d{1,2})?)\s*(元|块钱|块)?/g, ' ');
+  ONELINE_ACCOUNT_KW.forEach(w => { note = note.split(w).join(' '); });
+  ['今天','昨天','前天','刚才','花了','消费','付了','用了','收入','支出'].forEach(w => { note = note.split(w).join(' '); });
+  if (hit.name) note = note.split(hit.name).join(' ');
+  for (const [alias, target] of Object.entries(ONELINE_ALIAS)) {
+    if (note.includes(alias) && (target === hit.name || hit.path.endsWith('/' + target))) note = note.split(alias).join(' ');
+  }
+  note = note.replace(/[,，。;；、]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return { type: typeStr, category: hit.path || '', name: hit.name || '', amount, date, note };
 }
-function updateCalcDisplay() {
-  const el = document.getElementById('calcDisplay'); if (el) el.textContent = calcExpression || '0';
-  const amtEl = document.getElementById('amountInput'); if (amtEl) amtEl.value = calcExpression || '';
+function offsetDate(n){
+  const d = new Date(); d.setDate(d.getDate() + n);
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
-function calcInput(val) {
-  if (val === 'AC') calcExpression = '';
-  else if (val === 'DEL') calcExpression = calcExpression.slice(0, -1);
-  else calcExpression += val;
-  updateCalcDisplay();
+function categoryHit(text, typeStr){
+  const tree = getTree(typeStr);
+  let best = { path:'', name:'', score:0 };
+  function walk(node, prefix){
+    Object.entries(node).forEach(([k, v]) => {
+      const path = prefix ? prefix + '/' + k : k;
+      let score = 0;
+      if (text.includes(k)) score = k.length * 2;
+      for (const [alias, target] of Object.entries(ONELINE_ALIAS)) {
+        if (text.includes(alias) && (target === k || path.endsWith('/' + target))) score = Math.max(score, alias.length * 2 + 1);
+      }
+      if (score > best.score) best = { path, name: k, score };
+      if (v.subs) walk(v.subs, path);
+    });
+  }
+  walk(tree, '');
+  return best;
 }
-function calcEqual() {
-  try { const result = Function('"use strict";return (' + calcExpression + ')')(); calcExpression = String(Math.round(result * 100) / 100); }
-  catch(e) { calcExpression = '0'; }
-  updateCalcDisplay();
+function applyOneline(){
+  const raw = document.getElementById('onelineInput').value.trim();
+  if (!raw) { toast('先输入一句话，例如「午餐 28 现金」'); return; }
+  const p = parseOneline(raw);
+  if (!p || !p.amount) { toast('没听出金额，试试「打车 15」'); return; }
+  setType(p.type);
+  if (p.category) selectedPath = p.category;
+  renderCats();
+  document.getElementById('amountInput').value = String(p.amount);
+  if (p.date) document.getElementById('dateInput').value = p.date;
+  if (p.note) document.getElementById('noteInput').value = p.note;
+  const cat = p.category ? catLabel(p.category) : '当前分类';
+  toast(`已填入：${cat} · ${money(p.amount)}${p.note ? ' · ' + p.note : ''}`);
+  document.getElementById('onelineInput').value = '';
 }
-function calcDone() {
-  document.getElementById('calcBox').classList.remove('show'); calcMode = false;
-  const amt = parseFloat(calcExpression); if (!isNaN(amt)) document.getElementById('amountInput').value = amt;
+
+/* ============ + 号：单击记账 / 长按模板 / 上滑多动作 ============ */
+let fabTimer = null, fabLong = false, fabSwipe = false, fabStartY = 0, fabMenuOpen = false;
+function fabDown(e){
+  fabLong = false; fabSwipe = false;
+  fabStartY = (e && e.clientY) || 0;
+  if (e && e.currentTarget && e.pointerId != null) {
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch(_) {}
+  }
+  clearTimeout(fabTimer);
+  fabTimer = setTimeout(() => {
+    fabLong = true;
+    if (navigator.vibrate) { try { navigator.vibrate(15); } catch(e){} }
+    openTpl();
+  }, 520);
 }
+function fabUp(e){
+  clearTimeout(fabTimer); fabTimer = null;
+  if (fabLong) return;
+  const dy = fabStartY - ((e && e.clientY) || 0);
+  if (dy > 34) { fabSwipe = true; openFabMenu(); }
+}
+function fabTap(){
+  if (fabLong) { fabLong = false; return; }
+  if (fabSwipe) { fabSwipe = false; return; }
+  if (fabMenuOpen) { closeFabMenu(); return; }
+  openAdd();
+}
+function openFabMenu(){
+  const menu = document.getElementById('fabMenu');
+  if (!menu) return;
+  document.getElementById('fabBackdrop').classList.remove('hidden');
+  menu.classList.remove('hidden');
+  document.getElementById('fab').classList.add('menu-open');
+  fabMenuOpen = true;
+}
+function closeFabMenu(){
+  const menu = document.getElementById('fabMenu');
+  if (!menu) return;
+  menu.classList.add('hidden');
+  document.getElementById('fabBackdrop').classList.add('hidden');
+  document.getElementById('fab').classList.remove('menu-open');
+  fabMenuOpen = false;
+}
+function fabAction(kind){
+  closeFabMenu();
+  if (kind === 'manual') { openAdd(); return; }
+  if (kind === 'oneline') {
+    openAdd();
+    setTimeout(() => { const el = document.getElementById('onelineInput'); if (el) el.focus(); }, 220);
+    return;
+  }
+  if (kind === 'voice') {
+    openAdd();
+    setTimeout(() => { toggleVoiceInput(); }, 260);
+    return;
+  }
+  if (kind === 'ocr') { openOcr(); }
+}
+function openOcr(){
+  const mask = document.getElementById('ocrMask');
+  if (!mask) return;
+  mask.classList.add('show');
+}
+function closeOcr(){ document.getElementById('ocrMask').classList.remove('show'); }
+
+/* ================= 首次 3 步引导 ================= */
+const ONBOARD_KEY = 'jianzhang_onboard_v1';
+const OB_ART_KEYPAD = `<svg viewBox="0 0 96 96" aria-hidden="true">
+  <rect x="13" y="15" width="70" height="66" rx="16" style="fill:var(--accent);opacity:.1"/>
+  <rect x="13" y="15" width="70" height="66" rx="16" style="fill:none;stroke:var(--accent);stroke-opacity:.28"/>
+  <g style="fill:var(--accent)">
+    <rect x="24" y="27" width="13" height="11" rx="4" opacity=".72"/>
+    <rect x="41" y="27" width="13" height="11" rx="4" opacity=".72"/>
+    <rect x="58" y="27" width="13" height="11" rx="4" opacity=".72"/>
+    <rect x="24" y="42" width="13" height="11" rx="4" opacity=".72"/>
+    <rect x="41" y="42" width="13" height="11" rx="4" opacity=".72"/>
+    <rect x="58" y="42" width="13" height="11" rx="4" opacity=".45"/>
+    <rect x="24" y="57" width="13" height="11" rx="4" opacity=".72"/>
+    <rect x="41" y="57" width="13" height="11" rx="4" opacity=".45"/>
+  </g>
+  <circle cx="64.5" cy="62.5" r="14" style="fill:var(--accent)"/>
+  <path d="M64.5 56.5v12M58.5 62.5h12" style="stroke:#fff;stroke-width:2;stroke-linecap:round;fill:none"/>
+</svg>`;
+const OB_ART_CHART = `<svg viewBox="0 0 96 96" aria-hidden="true">
+  <rect x="12" y="14" width="72" height="68" rx="16" style="fill:var(--accent);opacity:.08"/>
+  <rect x="12" y="14" width="72" height="68" rx="16" style="fill:none;stroke:var(--accent);stroke-opacity:.2"/>
+  <g style="fill:var(--accent)">
+    <rect x="24" y="52" width="9" height="18" rx="3.5" opacity=".38"/>
+    <rect x="38" y="42" width="9" height="28" rx="3.5" opacity=".58"/>
+    <rect x="52" y="31" width="9" height="39" rx="3.5" opacity=".8"/>
+    <rect x="66" y="24" width="9" height="46" rx="3.5"/>
+  </g>
+  <path d="M28 48 42 38 56 27 70 21" style="stroke:var(--accent);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.55"/>
+</svg>`;
+const OB_ART_TARGET = `<svg viewBox="0 0 96 96" aria-hidden="true">
+  <circle cx="46" cy="48" r="30" style="fill:var(--accent);opacity:.1"/>
+  <circle cx="46" cy="48" r="30" style="fill:none;stroke:var(--accent);stroke-opacity:.3;stroke-width:1.6"/>
+  <circle cx="46" cy="48" r="18" style="fill:none;stroke:var(--accent);stroke-opacity:.45;stroke-width:1.6"/>
+  <circle cx="46" cy="48" r="7" style="fill:var(--accent)"/>
+  <path d="M55 39 70 24" style="stroke:var(--accent);stroke-width:2.2;stroke-linecap:round"/>
+  <path d="M70 24h-9M70 24v9" style="stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;fill:none"/>
+</svg>`;
+const ONBOARD_STEPS = [
+  { art: OB_ART_KEYPAD, title: '记一笔，只要 3 秒', text: '点右下角 + 打开内置数字键盘，还能直接算「12+8」。上滑 + 号可切换一句话、语音、识图。' },
+  { art: OB_ART_CHART, title: '看清钱都花在哪', text: '热力图看出哪天超支，环形图看分类占比，月度小结帮你一句话说清这个月。' },
+  { art: OB_ART_TARGET, title: '先给本月一个预算', text: '设完预算，首页会算出「每天还能花多少」，快超支时会明显提醒你。' }
+];
+let onboardIdx = 0;
+function maybeOnboard(){
+  let done = null;
+  try { done = localStorage.getItem(ONBOARD_KEY); } catch(e) {}
+  if (done) return;
+  onboardIdx = 0; renderOnboard();
+  document.getElementById('onboardMask').classList.remove('hidden');
+}
+function renderOnboard(){
+  const s = ONBOARD_STEPS[onboardIdx];
+  document.getElementById('obArt').innerHTML = s.art;
+  document.getElementById('obTitle').textContent = s.title;
+  document.getElementById('obText').textContent = s.text;
+  document.getElementById('obDots').innerHTML = ONBOARD_STEPS.map((_, i) => `<i class="${i === onboardIdx ? 'on' : ''}"></i>`).join('');
+  document.getElementById('obNextBtn').textContent = onboardIdx === ONBOARD_STEPS.length - 1 ? '去设预算' : '下一步';
+}
+function onboardNext(){
+  if (onboardIdx < ONBOARD_STEPS.length - 1) { onboardIdx++; renderOnboard(); return; }
+  finishOnboard('budget');
+}
+function onboardSkip(){ finishOnboard(false); }
+function finishOnboard(goAdd){
+  try { localStorage.setItem(ONBOARD_KEY, '1'); } catch(e) {}
+  document.getElementById('onboardMask').classList.add('hidden');
+  if (goAdd === 'budget') {
+    setTimeout(() => {
+      show('settings');
+      setTimeout(() => {
+        const el = document.getElementById('budgetInput');
+        if (el) {
+          el.scrollIntoView({ block: 'center', behavior: 'instant' });
+          el.focus({ preventScroll: true });
+        }
+        toast('设一个月度总预算，首页会按天算可用额度');
+      }, 380);
+    }, 260);
+  } else if (goAdd) setTimeout(() => openAdd(), 280);
+}
+function topTemplates(n){
+  n = n || 4;
+  const map = new Map();
+  data.entries.forEach(e => {
+    const k = e.type + '||' + e.category;
+    const cur = map.get(k) || { type:e.type, category:e.category, count:0, last:0, lastAt:-1, sum:0 };
+    cur.count++; cur.sum += e.amount;
+    const at = e.created || 0;
+    if (at >= cur.lastAt) { cur.lastAt = at; cur.last = e.amount; }
+    map.set(k, cur);
+  });
+  let list = [...map.values()].sort((a,b) => b.count - a.count || b.lastAt - a.lastAt);
+  if (!list.length) list = quickItems.map(q => ({ type:q.type, category:q.path, count:0, last:0, sum:0 }));
+  return list.slice(0, n);
+}
+function openTpl(){
+  const grid = document.getElementById('tplGrid');
+  if (!grid) return;
+  const list = topTemplates(4);
+  grid.innerHTML = list.map((x, i) => `
+    <button class="tpl-item" onclick="useTemplate(${i})">
+      <span class="ti-ico">${iconFor(x.category, x.type)}</span>
+      <span class="ti-main">
+        <b>${esc(catLabel(x.category))}</b>
+        <small>${x.type} · ${x.last ? '上次 ' + money(x.last) : '还没记过'}</small>
+      </span>
+    </button>`).join('');
+  grid.dataset.list = JSON.stringify(list);
+  document.getElementById('tplMask').classList.add('show');
+}
+function closeTpl(){ document.getElementById('tplMask').classList.remove('show'); }
+function useTemplate(i){
+  const list = JSON.parse(document.getElementById('tplGrid').dataset.list || '[]');
+  const t = list[i];
+  if (!t) return;
+  closeTpl();
+  if (!t.last || t.last <= 0) { openAdd(t.type, t.category); return; }
+  const entry = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+    type: t.type, category: t.category, amount: Math.round(t.last * 100) / 100,
+    note: '', date: today(), created: Date.now()
+  };
+  data.entries.push(entry); persist(); render();
+  toast(`已记 ${catLabel(t.category)} ${money(entry.amount)}`, '撤销', () => {
+    data.entries = data.entries.filter(x => x.id !== entry.id);
+    persist(); render(); toast('已撤销');
+  });
+}
+
 function setDateOffset(offset) {
   const d = new Date(); d.setDate(d.getDate() + offset);
   document.getElementById('dateInput').value = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -2008,7 +3795,7 @@ function renderParsedPreview(list) {
         <div class="p-row"><span>${esc(x.category)}</span><b>${money(x.amount)}</b></div>
         <div class="p-row"><span class="muted">${x.date}</span></div>
       </div>
-    `).join('') + `<div style="font-size:12px;color:#8791a3;margin-top:6px">点击“使用上次识别”批量确认。</div>`;
+    `).join('') + `<div style="font-size:13px;color:#6f7a8c;margin-top:6px">点击“使用上次识别”批量确认。</div>`;
 }
 function ocrUseLast() {
   if (!lastParsedList || lastParsedList.length === 0) { toast('没有可用结果'); return; }
@@ -2178,16 +3965,16 @@ function openAdd(t='支出', c){
   document.getElementById('addModalTitle').textContent = '记一笔';
   document.getElementById('saveEntryBtn').textContent = '保存账单';
   document.getElementById('amountInput').value = '';
+  document.getElementById('onelineInput').value = '';
   document.getElementById('noteInput').value = '';
   document.getElementById('dateInput').value = today();
-  document.getElementById('calcBox').classList.remove('show');
+  keypadClose();
   document.getElementById('attachFile').value = '';
   document.getElementById('attachPreview').classList.remove('show');
   currentAttachBase64 = '';
-  calcMode = false;
   pickMood('😐','刚需');
   document.getElementById('addModal').classList.remove('hidden');
-  document.getElementById('amountInput').focus();
+  document.body.classList.add('modal-open');
 }
 function editEntry(id){
   const entry = data.entries.find(x => x.id === id);
@@ -2196,15 +3983,15 @@ function editEntry(id){
   document.getElementById('addModalTitle').textContent = '编辑账单';
   document.getElementById('saveEntryBtn').textContent = '保存修改';
   document.getElementById('amountInput').value = String(entry.amount);
+  document.getElementById('onelineInput').value = '';
   document.getElementById('noteInput').value = entry.note || '';
   document.getElementById('dateInput').value = entry.date || today();
-  document.getElementById('calcBox').classList.remove('show');
+  keypadClose();
   document.getElementById('attachFile').value = '';
   currentAttachBase64 = entry.attach || '';
   const pv = document.getElementById('attachPreview');
   if (currentAttachBase64) { pv.src = currentAttachBase64; pv.classList.add('show'); }
   else pv.classList.remove('show');
-  calcMode = false;
   if (entry.mood) {
     const parts = entry.mood.split(' ');
     pickMood(parts[0], parts[1] || '');
@@ -2212,11 +3999,13 @@ function editEntry(id){
     pickMood('😐','刚需');
   }
   document.getElementById('addModal').classList.remove('hidden');
-  document.getElementById('amountInput').focus();
+  document.body.classList.add('modal-open');
 }
-function closeAdd(){ document.getElementById('addModal').classList.add('hidden'); editingEntryId = null; currentAttachBase64 = ''; }
+function closeAdd(){ document.getElementById('addModal').classList.add('hidden'); keypadClose(); editingEntryId = null; currentAttachBase64 = ''; document.body.classList.remove('modal-open'); }
 function saveEntry(){
-  const amount = Number(document.getElementById('amountInput').value);
+  const raw = document.getElementById('amountInput').value.trim();
+  let amount = Number(raw);
+  if (!Number.isFinite(amount)) { const v = evalExpr(raw); if (v !== null) amount = v; }
   if (!Number.isFinite(amount) || amount <= 0) { toast('请输入金额'); return; }
   if (!selectedPath) { toast('请选择分类'); return; }
   const values = {
@@ -2241,9 +4030,15 @@ function saveEntry(){
   persist(); closeAdd(); render();
 }
 function deleteEntry(id){
-  if (!confirm('确定删除这笔账单？')) return;
-  data.entries = data.entries.filter(x=>x.id!==id);
-  persist(); render(); toast('已删除');
+  const idx = data.entries.findIndex(x => x.id === id);
+  if (idx < 0) { toast('找不到这笔账单'); return; }
+  const row = data.entries.splice(idx, 1)[0];
+  persist(); render();
+  toast('已删除 1 笔', '撤销', () => {
+    data.entries.splice(Math.min(idx, data.entries.length), 0, row);
+    persist(); render();
+    toast('已恢复这笔账单');
+  });
 }
 
 function saveBudget(){
@@ -2300,11 +4095,11 @@ function restoreData(){
       data = { entries:x.entries, budget:Number(x.budget)||0 };
       if (x.customCats) { customCats = x.customCats; saveCustomCats(); }
       if (x.theme) { saveTheme(x.theme); applyTheme(); }
-      if (x.quickItems) { quickItems = x.quickItems; saveQuick(); }
+      if (Array.isArray(x.quickItems)) { const q = normalizeQuickList(x.quickItems); if (q) { quickItems = q; saveQuick(); } }
       if (x.recurringList) { recurringList = x.recurringList; localStorage.setItem(RECUR_KEY, JSON.stringify(recurringList)); }
       if (x.budgets) { budgets = x.budgets; localStorage.setItem(BUDGETS_KEY, JSON.stringify(budgets)); }
       if (x.ocrLearn) { ocrLearn = x.ocrLearn; localStorage.setItem(OCR_LEARN_KEY, JSON.stringify(ocrLearn)); }
-      persist(); render(); toast('恢复成功');
+      persist(); render(); renderQuickSettings(); toast('恢复成功');
     } catch(e) { toast('文件格式不正确'); }
   };
   r.readAsText(f);
@@ -2313,9 +4108,21 @@ function clearData(){
   if (!confirm('永久删除全部账单？建议先导出备份。')) return;
   data = { entries:[], budget:0 }; persist(); render(); toast('已清空');
 }
-function toast(s){
-  const t = document.getElementById('toast'); t.textContent = s; t.classList.add('show');
-  setTimeout(()=>t.classList.remove('show'), 2200);
+let toastTimer = null;
+function toast(s, actionText, actionCb){
+  const t = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  if (actionText) {
+    t.innerHTML = `<span>${esc(s)}</span> <b id="toastAct" style="margin-left:8px;cursor:pointer;text-decoration:underline;color:#9db4ff">${esc(actionText)}</b>`;
+    t.classList.add('show');
+    const act = document.getElementById('toastAct');
+    if (act) act.onclick = () => { t.classList.remove('show'); if (actionCb) actionCb(); };
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+  } else {
+    t.textContent = s;
+    t.classList.add('show');
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
 }
 
 // ==========================================
@@ -2416,6 +4223,28 @@ document.getElementById('month').value = monthNow();
 document.getElementById('month').addEventListener('change', render);
 injectOverlayStyle();
 applyTheme();
+if (window.matchMedia) {
+  const mq = window.matchMedia('(prefers-color-scheme: dark)');
+  const onChange = () => applyTheme();
+  if (mq.addEventListener) mq.addEventListener('change', onChange);
+  else if (mq.addListener) mq.addListener(onChange);
+}
+// 玻璃高光跟随指针
+document.addEventListener('pointermove', (e) => {
+  if (!document.body.classList.contains('mode-glass')) return;
+  const card = e.target && e.target.closest ? e.target.closest('.card, .stat-card') : null;
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const gx = ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%';
+  const gy = ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%';
+  if (card.__gx !== gx || card.__gy !== gy) {
+    card.__gx = gx; card.__gy = gy;
+    card.style.setProperty('--gx', gx);
+    card.style.setProperty('--gy', gy);
+  }
+}, { passive: true });
+if (!storageOK()) { toast('⚠️ 当前打开方式无法保存数据，请用 Chrome 直接打开本文件'); }
 checkRecurring();
 render();
 if (!selectedPath) selectedPath = '餐饮/午餐';
@@ -2425,6 +4254,15 @@ renderRecurringList();
 renderQuickSettings();
 renderBudgetSettings();
 renderIconManageList();
+applyIconCollapse();
+applyAppearanceAdvanced();
+bindSwipeRows();
+(function ensureEntryIds(){
+  let changed = false;
+  data.entries.forEach(x => { if (!x.id) { x.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7); changed = true; } });
+  if (changed) persist();
+})();
+setTimeout(maybeOnboard, 520);
 </script>
 </body>
 </html>
