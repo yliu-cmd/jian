@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<title>简账 · 旗舰版</title>
+<title>简账</title>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315efb'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3E简%3C/text%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1260,12 +1260,12 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
    <div class="field">
      <label>心情（可选）</label>
      <div class="mood-selector" id="moodSelector">
-       <div class="mood-item" onclick="pickMood('😐','刚需')"><span>😐</span>刚需</div>
-       <div class="mood-item" onclick="pickMood('🥰','开心')"><span>🥰</span>开心</div>
-       <div class="mood-item" onclick="pickMood('😭','冲动')"><span>😭</span>冲动</div>
-       <div class="mood-item" onclick="pickMood('😅','肉痛')"><span>😅</span>肉痛</div>
-       <div class="mood-item" onclick="pickMood('🤔','必要')"><span>🤔</span>必要</div>
-     </div>
+  <div class="mood-item selected" onclick="pickMood('😐','刚需',this)"><span>😐</span>刚需</div>
+  <div class="mood-item" onclick="pickMood('🥰','开心',this)"><span>🥰</span>开心</div>
+  <div class="mood-item" onclick="pickMood('😭','冲动',this)"><span>😭</span>冲动</div>
+  <div class="mood-item" onclick="pickMood('😅','肉痛',this)"><span>😅</span>肉痛</div>
+  <div class="mood-item" onclick="pickMood('🤔','必要',this)"><span>🤔</span>必要</div>
+</div>
    </div>
 
    <div class="field"><label>分类（多级）</label><div class="cats" id="cats"></div></div>
@@ -1316,6 +1316,14 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
  <div class="sheet">
    <div class="row"><b style="font-size:17px">📷 识图记账</b><button class="secondary" onclick="closeOcr()" style="padding:6px 12px">关闭</button></div>
    <p class="hint" style="margin:9px 0 12px">上传小票或账单截图，自动拆成多笔。改过的分类会被记住。</p>
+   <div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;flex-wrap:wrap">
+     <span class="muted">识别引擎</span>
+     <select id="ocrEngineSelect" onchange="setOcrEngine(this.value)" style="flex:1;min-width:130px;border:1px solid #e7eaf0;border-radius:8px;padding:6px 8px;font-size:12px;background:#fafbfc;color:var(--ink)">
+       <option value="local">📱 本地离线（免费·推荐，不上传图片）</option>
+       <option value="cloud">☁️ 云端 OCR.space（免费额度，需联网）</option>
+     </select>
+     <button class="secondary" onclick="openOcrSettings()" style="padding:6px 10px;font-size:12px">设置</button>
+   </div>
    <div class="ocr-box">
      <div class="preview" id="ocrPreview"></div>
      <div class="ocr-actions">
@@ -1325,6 +1333,31 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
      <div class="ocr-result" id="ocrResult"></div>
      <div class="ocr-parsed" id="ocrParsed"></div>
    </div>
+ </div>
+</div>
+
+<div id="ocrSettingsModal" class="hidden" style="position:fixed;inset:0;background:#10182788;z-index:11;display:flex;align-items:center;justify-content:center;padding:16px">
+ <div class="modal-content" style="background:var(--card);border-radius:20px;width:100%;max-width:360px;padding:20px;max-height:86dvh;overflow:auto">
+   <div class="row"><b style="font-size:17px">☁️ 云端 OCR 设置</b><button class="secondary" onclick="closeOcrSettings()" style="padding:6px 10px">关闭</button></div>
+   <p class="hint" style="margin:10px 0">免费额度：无需注册 <b>500 次/天/IP</b>；注册后 <b>25000 次/月</b>。图片会上传到 ocr.space 服务器，处理完即删除，敏感票据请改用本地引擎。</p>
+   <div class="field"><label>OCR.space API Key（留空则用公共测试 Key）</label><input type="text" id="ocrSpaceKeyInput" placeholder="helloworld 或你自己的 Key" autocomplete="off"></div>
+   <div class="field"><label>识别语言</label>
+     <select id="ocrSpaceLangInput">
+       <option value="chs">中文简体（chs）</option>
+       <option value="cht">中文繁体（cht）</option>
+       <option value="eng">英文（eng）</option>
+       <option value="chs+eng">中英混合（chs+eng）</option>
+     </select>
+   </div>
+   <div class="field"><label>识别引擎</label>
+     <select id="ocrSpaceOcrEngineInput">
+       <option value="1">Engine 1（快，中文推荐）</option>
+       <option value="2">Engine 2（另一种算法）</option>
+       <option value="3">Engine 3（更准但慢，免费额度少）</option>
+     </select>
+   </div>
+   <button class="primary" onclick="saveOcrSettings()">保存设置</button>
+   <p class="hint" style="margin:12px 0 0">免费 Key 申请：打开 ocr.space → 右上角 <b>Free OCR API</b> → 填邮箱获取 Key，不要信用卡。</p>
  </div>
 </div>
 
@@ -1509,6 +1542,13 @@ let budgets = loadStorage(BUDGETS_KEY, {});
 let ocrLearn = loadStorage(OCR_LEARN_KEY, {}); 
 let currentMood = { emoji: '😐', label: '刚需' };
 
+function pickMood(emoji, label, el) {
+  currentMood = { emoji: emoji, label: label };
+  document.querySelectorAll('#moodSelector .mood-item').forEach(function(item) {
+    item.classList.remove('selected');
+  });
+  if (el) el.classList.add('selected');
+}
 function load() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY));
@@ -3626,6 +3666,105 @@ function viewImage(id) {
 }
 
 let ocrWorker = null; let ocrLoading = false; let lastOcrText = ''; let lastParsedList = []; let pendingOcrList = [];
+
+/* ===================== 云端 OCR（OCR.space 免费） ===================== */
+const OCR_SPACE_KEY = 'jianzhang_ocr_space_cfg_v1';
+let ocrSpaceCfg = loadStorage(OCR_SPACE_KEY, { engine: 'local', apiKey: '', lang: 'chs', ocrEngine: '1' });
+
+function setOcrEngine(v) {
+  ocrSpaceCfg.engine = v;
+  localStorage.setItem(OCR_SPACE_KEY, JSON.stringify(ocrSpaceCfg));
+  const resEl = document.getElementById('ocrResult');
+  if (v === 'cloud') {
+    toast(ocrSpaceCfg.apiKey ? '已切换：云端 OCR' : '已切换：云端 OCR（用公共测试 Key）');
+    if (resEl && resEl.classList.contains('show') && /本地|Tesseract|资源加载失败/.test(resEl.textContent)) resEl.classList.remove('show');
+  } else {
+    toast('已切换：本地离线 OCR');
+    if (resEl && resEl.classList.contains('show') && /OCR\.space|额度|云端/.test(resEl.textContent)) resEl.classList.remove('show');
+  }
+}
+function openOcrSettings() {
+  document.getElementById('ocrSpaceKeyInput').value = ocrSpaceCfg.apiKey || '';
+  document.getElementById('ocrSpaceLangInput').value = ocrSpaceCfg.lang || 'chs';
+  document.getElementById('ocrSpaceOcrEngineInput').value = ocrSpaceCfg.ocrEngine || '1';
+  document.getElementById('ocrSettingsModal').classList.remove('hidden');
+}
+function closeOcrSettings() { document.getElementById('ocrSettingsModal').classList.add('hidden'); }
+function saveOcrSettings() {
+  ocrSpaceCfg.apiKey = (document.getElementById('ocrSpaceKeyInput').value || '').trim();
+  ocrSpaceCfg.lang = document.getElementById('ocrSpaceLangInput').value || 'chs';
+  ocrSpaceCfg.ocrEngine = document.getElementById('ocrSpaceOcrEngineInput').value || '1';
+  localStorage.setItem(OCR_SPACE_KEY, JSON.stringify(ocrSpaceCfg));
+  closeOcrSettings();
+  toast('设置已保存');
+}
+function dataURLtoBlob(dataURL) {
+  const arr = dataURL.split(',');
+  const mime = (arr[0].match(/:(.*?);/) || [,'image/jpeg'])[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8 = new Uint8Array(n);
+  while (n--) u8[n] = bstr.charCodeAt(n);
+  return new Blob([u8], { type: mime });
+}
+/* 压缩图片：OCR.space 免费额度单文件限 1MB，长边压到 1600px 以内 */
+function compressImageForOcr(dataURL) {
+  return new Promise(resolve => {
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 1600;
+      let { width: w, height: h } = img;
+      if (w > MAX || h > MAX) { const r = Math.min(MAX / w, MAX / h); w = Math.round(w * r); h = Math.round(h * r); }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => resolve(dataURL);
+    img.src = dataURL;
+  });
+}
+async function recognizeWithOcrSpace(imageData) {
+  const resEl = document.getElementById('ocrResult');
+  const key = ocrSpaceCfg.apiKey || 'helloworld';
+  const compressed = await compressImageForOcr(imageData);
+  const blob = dataURLtoBlob(compressed);
+  const form = new FormData();
+  form.append('apikey', key);
+  form.append('language', ocrSpaceCfg.lang || 'chs');
+  form.append('OCREngine', ocrSpaceCfg.ocrEngine || '1');
+  form.append('detectOrientation', 'true');
+  form.append('scale', 'true');
+  form.append('isOverlayRequired', 'false');
+  form.append('file', blob, 'receipt.jpg');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45000);
+  let json;
+  try {
+    const resp = await fetch('https://api.ocr.space/parse/image', {
+      method: 'POST', body: form, signal: controller.signal
+    });
+    json = await resp.json();
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('请求超时，请检查网络后重试');
+    throw new Error('网络错误：' + (e.message || e));
+  } finally { clearTimeout(timer); }
+  if (json.IsErroredOnProcessing) {
+    const msg = (json.ErrorMessage && (Array.isArray(json.ErrorMessage) ? json.ErrorMessage.join(' ') : json.ErrorMessage)) || '识别服务返回错误';
+    if (/limit|quota|exceed|daily/i.test(String(msg))) {
+      throw new Error('免费额度已用完（公共 Key 限 500 次/天/IP）。点「设置」填入你自己的免费 Key，或切换到本地离线引擎。');
+    }
+    throw new Error(String(msg).slice(0, 200));
+  }
+  const pages = json.ParsedResults || [];
+  const text = pages.map(p => p.ParsedText || '').join('\n');
+  if (resEl) resEl.textContent = '云端识别完成，正在解析…';
+  return text || '';
+}
+/* ==================== 云端 OCR 结束 ==================== */
+
 const OCR_ASSET_BASE = './tesseract-assets/';
 
 function ensureTesseract(){
@@ -3666,8 +3805,31 @@ function ocrFromFile(input){
     const resEl = document.getElementById('ocrResult'); resEl.classList.add('show'); resEl.textContent = '正在识别…';
     document.getElementById('ocrUseLastBtn').disabled = true;
     document.getElementById('ocrParsed').classList.remove('show'); document.getElementById('ocrParsed').innerHTML = '';
+
+    // ===== 云端 OCR 分支（免费，无需语言包）=====
+    if (ocrSpaceCfg.engine === 'cloud') {
+      try {
+        lastOcrText = await recognizeWithOcrSpace(imageData);
+        resEl.textContent = '识别结果：\n' + (lastOcrText.trim() || '（无文字）');
+        lastParsedList = parseReceiptTextMulti(lastOcrText);
+        if (lastParsedList.length > 0) {
+          document.getElementById('ocrUseLastBtn').disabled = false;
+          resEl.textContent += `\n\n识别到 ${lastParsedList.length} 条记录。`;
+          renderParsedPreview(lastParsedList);
+          openOcrModal();
+          toast(`识别到 ${lastParsedList.length} 条，请确认`);
+        } else { resEl.textContent += '\n\n未解析出记录，可手动记一笔。'; }
+      } catch (e) {
+        resEl.textContent = '云端识别失败：' + (e.message || e);
+        toast('云端识别失败，可切换到本地引擎');
+      }
+      input.value = '';
+      return;
+    }
+
+    // ===== 本地离线 OCR 分支 =====
     const worker = await getOcrWorker();
-    if (!worker) { resEl.textContent = 'OCR 失败：' + (window.__jianzhangOcrError || '资源加载失败'); return; }
+    if (!worker) { resEl.textContent = '本地 OCR 失败：' + (window.__jianzhangOcrError || '资源加载失败，请确认 tesseract-assets/ 文件夹与本文件同级，或在顶部切换到云端引擎'); return; }
     try {
       const { data: { text } } = await worker.recognize(imageData);
       lastOcrText = text || '';
@@ -3677,6 +3839,8 @@ function ocrFromFile(input){
         document.getElementById('ocrUseLastBtn').disabled = false;
         resEl.textContent += `\n\n识别到 ${lastParsedList.length} 条记录。`;
         renderParsedPreview(lastParsedList);
+        openOcrModal();
+        toast(`识别到 ${lastParsedList.length} 条，请确认`);
       } else { resEl.textContent += '\n\n未解析出记录。'; }
     } catch(e) { resEl.textContent = '识别失败：' + e.message; }
     input.value = '';
@@ -3954,6 +4118,12 @@ function addCustomLevel(parentPath, level){
 }
 
 function openAdd(t='支出', c){
+currentMood = { emoji: '😐', label: '刚需' };
+document.querySelectorAll('#moodSelector .mood-item').forEach(function(item) {
+  item.classList.remove('selected');
+});
+var firstMood = document.querySelector('#moodSelector .mood-item');
+if (firstMood) firstMood.classList.add('selected');
   editingEntryId = null; setType(t);
   if (c) {
     const tree = getTree(type); const parts = c.split('/');
@@ -4210,14 +4380,6 @@ function processVoiceText(text) {
   }
 }
 
-function pickMood(emoji, label) {
-  currentMood = { emoji, label };
-  document.querySelectorAll('#moodSelector .mood-item').forEach(el => {
-    el.classList.remove('selected');
-    if (el.textContent.includes(label)) el.classList.add('selected');
-  });
-}
-
 // 初始化
 document.getElementById('month').value = monthNow();
 document.getElementById('month').addEventListener('change', render);
@@ -4245,6 +4407,10 @@ document.addEventListener('pointermove', (e) => {
   }
 }, { passive: true });
 if (!storageOK()) { toast('⚠️ 当前打开方式无法保存数据，请用 Chrome 直接打开本文件'); }
+(function initOcrEngineUI(){
+  const sel = document.getElementById('ocrEngineSelect');
+  if (sel) sel.value = (ocrSpaceCfg && ocrSpaceCfg.engine) || 'local';
+})();
 checkRecurring();
 render();
 if (!selectedPath) selectedPath = '餐饮/午餐';
