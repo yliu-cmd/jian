@@ -513,6 +513,25 @@ body.text-light:not(.mode-glass) .rank-card {
 .mood-item:active { transform: scale(.94); }
 .mood-item span { font-size: 12px; color: #55617a; pointer-events: none; }
 
+
+/* 心情表情点击修复：保持可点击，同时允许弹窗正常纵向滚动 */
+#moodSelector {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+#moodSelector .mood-item {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+#moodSelector .mood-item span {
+  pointer-events: none;
+}
+
 /* 抠门指数卡片 */
 .rank-card { background: linear-gradient(135deg, #fff, #f4f6fa); border-radius: 14px; padding: 15px; text-align: center; margin-bottom: 12px; border: 1px solid #eef1f8; }
 .rank-badge { font-size: 40px; margin-bottom: 5px; }
@@ -1274,11 +1293,11 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
    <div class="field">
      <label>心情（可选）</label>
      <div class="mood-selector" id="moodSelector">
-  <div class="mood-item selected" data-emoji="😐" data-label="刚需" onclick="pickMood('😐','刚需',this)"><span>😐</span>刚需</div>
-  <div class="mood-item" data-emoji="🥰" data-label="开心" onclick="pickMood('🥰','开心',this)"><span>🥰</span>开心</div>
-  <div class="mood-item" data-emoji="😭" data-label="冲动" onclick="pickMood('😭','冲动',this)"><span>😭</span>冲动</div>
-  <div class="mood-item" data-emoji="😅" data-label="肉痛" onclick="pickMood('😅','肉痛',this)"><span>😅</span>肉痛</div>
-  <div class="mood-item" data-emoji="🤔" data-label="必要" onclick="pickMood('🤔','必要',this)"><span>🤔</span>必要</div>
+  <div class="mood-item selected" data-emoji="😐" data-label="刚需"><span>😐</span>刚需</div>
+  <div class="mood-item" data-emoji="🥰" data-label="开心"><span>🥰</span>开心</div>
+  <div class="mood-item" data-emoji="😭" data-label="冲动"><span>😭</span>冲动</div>
+  <div class="mood-item" data-emoji="😅" data-label="肉痛"><span>😅</span>肉痛</div>
+  <div class="mood-item" data-emoji="🤔" data-label="必要"><span>🤔</span>必要</div>
 </div>
    </div>
 
@@ -4683,37 +4702,58 @@ function moodItemActivate(item){
 }
 
 (function bindMood(){
-  var box=document.getElementById('moodSelector');
-  if(!box) return;
-  function itemOf(target){
-    if(!target || !target.closest) return null;
-    var item=target.closest('.mood-item');
-    return (item && box.contains(item)) ? item : null;
+  var box = document.getElementById('moodSelector');
+  if (!box || box.dataset.moodBound === '1') return;
+  box.dataset.moodBound = '1';
+
+  var startPoint = null;
+  var suppressClickUntil = 0;
+
+  function findItem(target){
+    if (!target || !target.closest) return null;
+    var item = target.closest('.mood-item');
+    return item && box.contains(item) ? item : null;
   }
 
-  /* 触摸：记下起点，抬起时位移足够小就算一次点击。
-     这样即使浏览器的 click 被滚动取消，选中依然生效。 */
-  var touchStart=null;
-  box.addEventListener('touchstart', function(e){
-    var t=e.touches && e.touches[0];
-    touchStart=t ? {x:t.clientX, y:t.clientY, t:Date.now()} : null;
-  }, {passive:true});
-  box.addEventListener('touchend', function(e){
-    if(!touchStart) return;
-    var t=e.changedTouches && e.changedTouches[0];
-    var dx=t ? Math.abs(t.clientX-touchStart.x) : 99;
-    var dy=t ? Math.abs(t.clientY-touchStart.y) : 99;
-    var dt=Date.now()-touchStart.t;
-    var item=itemOf(e.target) || (t ? itemOf(document.elementFromPoint(t.clientX,t.clientY)) : null);
-    touchStart=null;
-    if(!item) return;
-    if(dx<=10 && dy<=10 && dt<=700) moodItemActivate(item);
+  box.addEventListener('pointerdown', function(e){
+    var item = findItem(e.target);
+    if (!item) { startPoint = null; return; }
+    startPoint = {
+      item: item,
+      x: e.clientX,
+      y: e.clientY,
+      id: e.pointerId
+    };
   }, {passive:true});
 
-  /* 鼠标 / 触控笔 / 老浏览器：正常的 click 委托 */
+  box.addEventListener('pointerup', function(e){
+    if (!startPoint || startPoint.id !== e.pointerId) return;
+    var dx = Math.abs(e.clientX - startPoint.x);
+    var dy = Math.abs(e.clientY - startPoint.y);
+    var item = findItem(e.target) || startPoint.item;
+    var valid = dx <= 12 && dy <= 12 && item && box.contains(item);
+    startPoint = null;
+
+    if (valid) {
+      moodItemActivate(item);
+      /* 阻止同一次触摸随后生成 click 时重复触发 */
+      suppressClickUntil = Date.now() + 500;
+    }
+  }, {passive:true});
+
+  box.addEventListener('pointercancel', function(){
+    startPoint = null;
+  }, {passive:true});
+
+  /* 键盘、辅助技术或没有 Pointer Events 的场景仍可使用 click */
   box.addEventListener('click', function(e){
-    var item=itemOf(e.target);
-    if(item) moodItemActivate(item);
+    if (Date.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
+    var item = findItem(e.target);
+    if (item) moodItemActivate(item);
   });
 })();
 
@@ -4775,7 +4815,7 @@ function restoreAfterKeypad(){
   }
 })();
 
-window.APP_BUILD='5.0';
+window.APP_BUILD='5.1';
 
 /* --- 4. 页面回到前台：清一次残层（iOS 切 App 回来常留残层） --- */
 document.addEventListener('visibilitychange', function(){
