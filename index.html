@@ -1706,14 +1706,17 @@ function renderQuickSettings() {
     walk(tree, '');
   });
 
-  let html = quickItems.map((q, i) => `
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-      <select style="flex:1;padding:8px;border-radius:8px;border:1px solid #e7eaf0;background:#fafbfc;color:var(--ink);" onchange="updateQuickItem(${i}, this.value)">
-        ${allOptions.map(o => `<option value="${o.type}||${o.path}" ${(o.type===q.type && o.path===q.path)?'selected':''}>${o.icon} ${o.label}</option>`).join('')}
-      </select>
-      <button class="secondary" style="padding:8px 12px;min-width:auto;color:#c24d55;" onclick="removeQuickItem(${i})">删除</button>
-    </div>
-  `).join('');
+  let html = '';
+  quickItems.forEach((q, i) => {
+    html += `
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <select style="flex:1;padding:8px;border-radius:8px;border:1px solid #e7eaf0;background:#fafbfc;color:var(--ink);" data-idx="${i}" class="quick-select">
+          ${allOptions.map(o => `<option value="${o.type}||${o.path}" ${(o.type===q.type && o.path===q.path)?'selected':''}>${o.icon} ${o.label}</option>`).join('')}
+        </select>
+        <button class="secondary" style="padding:8px 12px;min-width:auto;color:#c24d55;" data-del="${i}" class="quick-del-btn">删除</button>
+      </div>
+    `;
+  });
   
   html += `<div style="display:flex;gap:8px;margin-top:12px;">
     <button class="secondary" style="flex:1;" onclick="addQuickItem()">+ 添加按钮</button>
@@ -1721,22 +1724,55 @@ function renderQuickSettings() {
   </div>`;
   
   el.innerHTML = html;
+
+  // 事件绑定：改变下拉框
+  el.querySelectorAll('.quick-select').forEach(sel => {
+    sel.onchange = function() {
+      const idx = parseInt(this.dataset.idx);
+      const [type, path] = this.value.split('||');
+      quickItems[idx] = { type, path, icon: iconFor(path, type), label: catLabel(path) };
+      localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+      renderQuick();
+    };
+  });
+
+  // 事件绑定：删除按钮（直接触发，无弹窗）
+  el.querySelectorAll('.quick-del-btn').forEach(btn => {
+    btn.onclick = function() {
+      if (quickItems.length <= 1) { toast('至少保留一个'); return; }
+      const idx = parseInt(this.dataset.del);
+      quickItems.splice(idx, 1);
+      localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+      renderQuickSettings();
+      renderQuick();
+      toast('已删除');
+    };
+  });
 }
+
 function addQuickItem() {
   if (quickItems.length >= 4) { toast('最多 4 个'); return; }
   quickItems.push({ type:'支出', path:'其他/杂项', icon:'📦', label:'其他' });
-  saveQuick(); renderQuickSettings();
+  localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+  renderQuickSettings();
+  renderQuick();
 }
+
 function updateQuickItem(i, val) {
-  const [type, path] = val.split('||');
-  quickItems[i] = { type, path, icon: iconFor(path, type), label: catLabel(path) };
-  saveQuick(); renderQuickSettings();
+  // 备用，现由内联的 onchange 接管
 }
-function removeQuickItem(i) {
-  if (quickItems.length <= 1) { toast('至少保留一个'); return; }
-  if (confirm('确定要删除这个快捷按钮吗？')) {
-    quickItems.splice(i, 1); saveQuick(); renderQuickSettings(); toast('已删除');
-  }
+
+function resetQuickItems() {
+  quickItems = [
+    { type:'支出', path:'餐饮/午餐', icon:'🍜', label:'午餐' },
+    { type:'支出', path:'购物', icon:'🛍️', label:'购物' },
+    { type:'支出', path:'交通', icon:'🚇', label:'交通' },
+    { type:'收入', path:'工资', icon:'💼', label:'工资' }
+  ];
+  localStorage.setItem(QUICK_KEY, JSON.stringify(quickItems));
+  renderQuickSettings();
+  renderQuick();
+  toast('已恢复默认');
 }
 function resetQuickItems() {
   if (!confirm('确定恢复为默认的四个快捷按钮吗？')) return;
