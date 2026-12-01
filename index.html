@@ -502,11 +502,15 @@ body.text-light:not(.mode-glass) .rank-card {
 .recording-btn.listening { background: var(--red); color: #fff; animation: pulse 1.5s infinite; }
 
 /* 情绪选择 */
-.mood-selector { display: flex; gap: 6px; flex-wrap: nowrap; padding: 5px 0; }
+.mood-selector { display: flex; gap: 6px; flex-wrap: nowrap; padding: 5px 0;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .mood-selector .mood-item { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: 22px; }
 @media (max-width: 400px){ .mood-selector .mood-item { font-size: 20px; } }
-.mood-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 24px; cursor: pointer; padding: 8px 12px; background: #f5f7fb; border-radius: 12px; transition: all 0.2s; border: 2px solid transparent; flex-shrink: 0; }
-.mood-item.selected { border-color: var(--accent); background: #eef2ff; transform: scale(1.05); }
+.mood-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 24px; cursor: pointer; padding: 8px 12px; background: #f5f7fb; border-radius: 12px; transition: transform .12s ease, background .12s ease, border-color .12s ease; border: 2px solid transparent; flex-shrink: 0;
+  min-height: 56px; justify-content: center;
+  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mood-item.selected { border-color: var(--accent); background: #eef2ff; transform: scale(1.04); }
+.mood-item:active { transform: scale(.94); }
 .mood-item span { font-size: 12px; color: #55617a; pointer-events: none; }
 
 /* 抠门指数卡片 */
@@ -561,6 +565,9 @@ body.mode-glass .stat-card{
   max-height: 88dvh; overflow: auto;
 }
 .sheet-mask.show .sheet{ transform: translateY(0); }
+/* 数字键盘只占下半屏，不再压暗/遮住整个表单：键盘上方的表情、分类照常可点 */
+#keypadMask{ background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none; }
+#keypadMask.show .sheet{ pointer-events: auto; }
 body.text-light .sheet{ background: rgba(17,25,40,.97); color: #eef2f8; }
 
 /* 键盘 */
@@ -860,6 +867,11 @@ body.mode-glass:not(.text-light) .amount:not(.income),
 body.mode-glass:not(.text-light) .rm-big,
 body.mode-glass:not(.text-light) .report-main{color:#172033 !important;-webkit-text-fill-color:#172033}
 body.modal-open .nav,body.modal-open .fab{display:none}
+/* 记账弹窗打开时锁住背后页面的滚动，避免"拖一下整页跟着跑" */
+html{scrollbar-gutter:stable}
+body.modal-open{overflow:hidden;overscroll-behavior:none;touch-action:pan-y}
+#addModal{touch-action:pan-y}
+#addModalBody{overscroll-behavior:contain}
 #records.empty-mode #recordsFilterCard,#records.empty-mode #recordsListCard>.tabs{display:none}
 body.theme-dark .report-card{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 16%,#182233),#182233 62%)}
 body.theme-dark .sheet{background:#151e2e;color:#e8edf5;box-shadow:0 -14px 44px rgba(0,0,0,.5)}
@@ -1262,11 +1274,11 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
    <div class="field">
      <label>心情（可选）</label>
      <div class="mood-selector" id="moodSelector">
-  <div class="mood-item selected" onclick="pickMood('😐','刚需',this)"><span>😐</span>刚需</div>
-  <div class="mood-item" onclick="pickMood('🥰','开心',this)"><span>🥰</span>开心</div>
-  <div class="mood-item" onclick="pickMood('😭','冲动',this)"><span>😭</span>冲动</div>
-  <div class="mood-item" onclick="pickMood('😅','肉痛',this)"><span>😅</span>肉痛</div>
-  <div class="mood-item" onclick="pickMood('🤔','必要',this)"><span>🤔</span>必要</div>
+  <div class="mood-item selected" data-emoji="😐" data-label="刚需" onclick="pickMood('😐','刚需',this)"><span>😐</span>刚需</div>
+  <div class="mood-item" data-emoji="🥰" data-label="开心" onclick="pickMood('🥰','开心',this)"><span>🥰</span>开心</div>
+  <div class="mood-item" data-emoji="😭" data-label="冲动" onclick="pickMood('😭','冲动',this)"><span>😭</span>冲动</div>
+  <div class="mood-item" data-emoji="😅" data-label="肉痛" onclick="pickMood('😅','肉痛',this)"><span>😅</span>肉痛</div>
+  <div class="mood-item" data-emoji="🤔" data-label="必要" onclick="pickMood('🤔','必要',this)"><span>🤔</span>必要</div>
 </div>
    </div>
 
@@ -4337,6 +4349,7 @@ function openAdd(t='支出', c){
   pickMood('😐','刚需');
   document.getElementById('addModal').classList.remove('hidden');
   document.body.classList.add('modal-open');
+  resetAddSheetScroll();
 }
 function editEntry(id){
   const entry = data.entries.find(x => x.id === id);
@@ -4362,6 +4375,7 @@ function editEntry(id){
   }
   document.getElementById('addModal').classList.remove('hidden');
   document.body.classList.add('modal-open');
+  resetAddSheetScroll();
 }
 function closeAdd(){ document.getElementById('addModal').classList.add('hidden'); keypadClose(); editingEntryId = null; currentAttachBase64 = ''; document.body.classList.remove('modal-open'); }
 function saveEntry(){
@@ -4622,552 +4636,152 @@ bindSwipeRows();
 })();
 setTimeout(maybeOnboard, 520);
 
-/* ================= 移动端点击修复补丁 v2 =================
-   问题：手机上线情/所有控件点不动
-   根因：.sheet-mask（ocrMask / keypadMask / tplMask）z-index:22，
-        高于 #addModal 的 z-index:8。遮罩一旦残留就盖住整个弹窗，
-        点击全被它吞掉。PC 鼠标不易触发该时序，故只在手机复现。
-   对策：1) 层级归一  2) 打开弹窗强制关遮罩  3) 事件委托+触摸兜底
-        4) 兜底自检自动清除残留遮罩 ========================= */
+/* ================= 记账弹窗交互修复 v5 =================
+   现象：记账时表情点不动，而且整页会自己上下乱动。
 
-/* --- 1. 层级归一：弹窗必须高于任何 sheet-mask --- */
-(function fixLayers(){
-  var add=document.getElementById('addModal');
-  if(add) add.style.zIndex='30';
-  var picker=document.getElementById('iconPickerModal');
-  if(picker) picker.style.zIndex='32';
-  var ocrSet=document.getElementById('ocrSettingsModal');
-  if(ocrSet) ocrSet.style.zIndex='32';
-})();
+   原因（这次是定位到的，不是再叠一层补丁）：
+     1) 前几版补丁为了"防止表情跑出屏幕"，在滚动 / 打开弹窗 / 键盘开合时
+        反复调用 scrollTo({behavior:'smooth'})、改 max-height。手指一动就被判成
+        滚动，滚动动画又立刻把内容拉回去 —— 点击随之被浏览器取消（=点不动），
+        同时内容来回滚（=乱动）。补丁叠得越多，抖得越厉害。
+     2) 弹窗打开时没有把滚动位置归零。上一次滑到最底部再打开，
+        表情区仍在可视区之外，看着就像"点不动"。
+     3) 弹窗打开后没有锁住背后页面，手指在弹窗空白处拖动，整页跟着走。
 
-/* --- 2. 关闭全部底部遮罩（幂等，可反复调用） --- */
+   对策：布局固定、不再有任何程序化滚动；打开即把滚动位置归零；
+        点击走"按下-抬起位移判定"，不再被滚动抢走。 */
+
+/* --- 1. 兜底关闭残留的底部弹层（只改 class，不做任何滚动/尺寸操作） --- */
 function forceCloseAllSheets(){
   ['keypadMask','tplMask','ocrMask'].forEach(function(id){
     var el=document.getElementById(id);
-    if(el) el.classList.remove('show');
+    if(el && el.classList.contains('show')) el.classList.remove('show');
   });
 }
 
-/* --- 3. 兜底自检：任何遮罩显示时，若其下层存在更高层的可见弹窗，自动隐藏遮罩 --- */
-function assertNoStaleMask(){
-  var masks=['keypadMask','tplMask','ocrMask'];
-  var modals=['addModal','ocrModal','quickAddModal','imageModal'];
-  masks.forEach(function(mid){
-    var m=document.getElementById(mid);
-    if(!m || !m.classList.contains('show')) return;
-    var mz=parseInt(getComputedStyle(m).zIndex||'0',10);
-    for(var i=0;i<modals.length;i++){
-      var d=document.getElementById(modals[i]);
-      if(!d || d.classList.contains('hidden')) continue;
-      var dz=parseInt(getComputedStyle(d).zIndex||'0',10);
-      if(dz>=mz){ m.classList.remove('show'); break; }
-    }
-  });
-}
-document.addEventListener('touchstart', function(){ setTimeout(assertNoStaleMask,0); }, true);
-document.addEventListener('pointerdown', function(){ setTimeout(assertNoStaleMask,0); }, true);
-/* 页面回到前台时清一次（iOS 切 App 回来常留残层） */
-document.addEventListener('visibilitychange', function(){
-  if(!document.hidden) forceCloseAllSheets();
-});
-
-/* --- 4. 心情选择：事件委托 + 触摸兜底，不依赖 inline onclick --- */
-(function bindMoodDelegated(){
-  var box=document.getElementById('moodSelector');
-  if(!box) return;
-  function handle(target){
-    if(!target) return;
-    var item=target.closest ? target.closest('.mood-item') : null;
-    if(!item || !box.contains(item)) return;
-    var span=item.querySelector('span');
-    var emoji=(span ? span.textContent : item.textContent || '').trim();
-    var label=(item.textContent || '').replace(emoji,'').trim();
-    if(!label) label=emoji;
-    if(typeof moodItemActivate==='function') moodItemActivate(item);
-  }
-  box.addEventListener('click', function(e){ handle(e.target); });
-  /* touchEnd 兜底：部分安卓 WebView 对 inline onclick 响应不稳 */
-  box.addEventListener('touchend', function(e){
-    var t=e.changedTouches && e.changedTouches[0];
-    if(t) handle(document.elementFromPoint(t.clientX,t.clientY));
-  }, {passive:true});
-})();
-
-/* --- 4.5 max-height 守护 ---
-     兜底：只要记账弹窗开着，#addModalBody 必须有有效 max-height。
-     任何路径（键盘开合、旋转、 visibilitychange、第三方补丁）把它清掉，
-     都会让 1600px 内容全高溢出、被 align-items:flex-end 顶出屏幕，
-     心情区落到负坐标 → 手机上"点不动表情"。这里周期性自检并复位。 */
-(function guardModalMaxHeight(){
-  var BASE = 'min(92dvh, 860px)';
-  function check(){
-    var add = document.getElementById('addModal');
-    var body = document.getElementById('addModalBody');
-    if(!add || !body || add.classList.contains('hidden')) return;
-    /* 键盘确实开着时交给键盘逻辑管，不争抢 */
-    if(body.dataset.compact === '1') return;
-    var cur = getComputedStyle(body).maxHeight;
-    if(!cur || cur === 'none'){
-      body.style.setProperty('max-height', BASE, 'important');
-    }
-  }
-  setInterval(check, 400);
-  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(check,120); });
-  window.addEventListener('resize', function(){ setTimeout(check,150); });
-  window.addEventListener('orientationchange', function(){ setTimeout(check,250); });
-})();
-
-/* --- 5. 打开记账弹窗时，强制收起所有遮罩 --- */
-(function wrapOpenAdd(){
-  if(typeof openAdd==='function'){
-    var orig=openAdd;
-    openAdd=function(){
-      forceCloseAllSheets();
-      return orig.apply(this, arguments);
-    };
-  }
-})();
-
-/* ================================================================
-   补丁 v3 —— 修复安卓 Chrome 上"任何入口都点不了表情"
-   实测复现（无头 Chromium + Pixel 5 触屏模拟）抓到两个真凶：
-
-   【真凶1】横屏 / 矮视口时，表情整块被挤出屏幕外
-     #addModal 是 align-items:flex-end + 子元素 max-height:92dvh
-     横屏 851x393 时：393*0.92 = 361px，而弹窗内容需要 ~900px，
-     于是卡片顶部（含"心情"整块）跑到 y=-297 这种负坐标 —— 画在屏幕外，
-     手指物理上点不到。竖屏没事，所以只在部分场景下"点不动"。
-     对策：max-height 封顶 + 容器 overflow:hidden + 打开时 scrollIntoView
-           + 兜底点验中若目标 rect 完全出屏则自动滚回。
-
-   【真凶2】弹窗滚到底时，数字键盘遮罩盖住表情区
-     键盘是 position:fixed 覆盖下半屏（z-index 22，补丁v2 已把弹窗提到 30，
-     但键盘仍糊在视觉最上层且吞事件）。用户在小屏上滚到分类/备注时，
-     表情区正好移到下半屏 → 被键盘遮罩盖住 → 点了没反应。
-     对策：键盘打开时给弹窗加底部 padding 让内容能滚出键盘区；
-           并且任何指向"被键盘盖住区域"的指针事件，先自动收起键盘再放行。
-
-   以下全部为无副作用增强，PC 端不受影响。
-   ================================================================ */
-
-/* --- 6. 键盘开合时同步弹窗底部留白，避免内容被键盘压住 --- */
-/* 取键盘"实际视觉高度"：.sheet-mask 是 inset:0 全屏容器，其 rect.top 恒为 0，
-   不能用它判断遮挡范围，必须量内部 .sheet 的真实高度。 */
-function keypadVisualTop(){
-  var kp=document.getElementById('keypadMask');
-  if(!kp || !kp.classList.contains('show')) return Infinity;
-  var sheet=kp.querySelector('.sheet');
-  if(sheet){
-    var r=sheet.getBoundingClientRect();
-    if(r.height>0) return r.top;
-  }
-  /* 兜底：按内容高度估算 */
-  var h=(kp.firstElementChild ? kp.firstElementChild.scrollHeight : 0) || 300;
-  return Math.max(0, innerHeight - h);
-}
-function syncSheetForKeypad(){
+/* --- 2. 打开弹窗：滚动位置一次性归零（瞬时，无动画、不触发 scroll 监听） --- */
+function resetAddSheetScroll(){
   var body=document.getElementById('addModalBody');
-  var add=document.getElementById('addModal');
-  if(!body||!add) return;
-  var top=keypadVisualTop();
-  if(top < innerHeight){
-    var h = Math.max(0, Math.round(innerHeight - top));
-    body.style.paddingBottom = (h + 16) + 'px';
-    add.classList.add('kp-open');
-    add.dataset.kpWasOpen = '1';
-  }else{
-    /* 键盘未开：只清理"键盘专属"的样式，绝不动 max-height。
-       原实现在此无条件 body.style.maxHeight=''，导致弹窗刚打开
-       （键盘根本没开）时就把 CSS 的 max-height:min(92dvh,860px) 清掉，
-       1600px 内容全高溢出、被 align-items:flex-end 顶出屏幕上方，
-       心情区落到 top:-282，手指永远点不到 —— 即"安卓任何入口都点不动表情"。 */
-    body.style.paddingBottom = '';
-    add.classList.remove('kp-open');
-    /* 仅当确实处于键盘压缩态（kp-open 曾被加上 / compact 标记存在）才还原，
-       且还原后重新写入 CSS 基准值，而不是清空 */
-    if(body.dataset.compact === '1' || add.dataset.kpWasOpen === '1'){
-      setTimeout(function(){
-        try{
-          compactModalForKeypad(false);
-          body.style.maxHeight = '';      /* 交给 CSS 重新生效 */
-          body.style.paddingBottom = '';
-          collapseLongSections(false);
-          delete add.dataset.kpWasOpen;
-        }catch(e){}
-      }, 260);
-    }
-  }
+  if(!body) return;
+  body.scrollTop=0;
+  body.style.paddingBottom='';   /* 顺手清掉旧补丁留下的键盘留白 */
+  delete body.dataset.kpFrom; delete body.dataset.kpTo;
 }
-/* 键盘开合后重算（keypadClose/openKeypad 内部不改布局，这里挂全局观察） */
-if(typeof window.openKeypad==='function'){
-  var _ok=window.openKeypad;
-  window.openKeypad=function(){
-    var r=_ok.apply(this,arguments);
-    syncSheetForKeypad();
-    /* 键盘一开就判断：视口是否被压得放不下心情区 → 立即吸顶+折叠 */
-    setTimeout(function(){
-      try{
-        var vh=window.innerHeight||0, lim=keypadVisualTop();
-        var box=document.getElementById('moodSelector');
-        if(!box) return;
-        var rr=box.getBoundingClientRect();
-        var tight=(lim < vh-150 && (vh-lim)>150);
-        if(tight && !(rr.height>0 && rr.top>=0 && rr.bottom<=lim+4)){
-          collapseLongSections(true);
-          compactModalForKeypad(true);
-          ensureMoodVisible();
-        }
-      }catch(e){}
-    }, 60);
-    return r;
-  };
-}
-if(typeof window.keypadClose==='function'){
-  var _kc=window.keypadClose;
-  window.keypadClose=function(){ var r=_kc.apply(this,arguments); syncSheetForKeypad(); return r; };
-}
-document.addEventListener('visibilitychange',function(){ if(!document.hidden) syncSheetForKeypad(); });
-window.addEventListener('resize',syncSheetForKeypad);
 
-/* --- 7. 关键兜底：点验到"被键盘遮住"或"滚出屏幕"时自动纠正 ---
-   在捕获阶段先跑：若这次触摸/点击落点位于键盘遮罩范围内，
-   而键盘其实开着 → 先收键盘（让元素回归可点），不阻断本次事件。 */
-document.addEventListener('touchstart', function(e){
-  var add=document.getElementById('addModal');
-  if(!add || add.classList.contains('hidden')) return;
-  var kp=document.getElementById('keypadMask');
-  if(!kp || !kp.classList.contains('show')){
-    /* 键盘没开，但如果表情区已出屏，也顺手拉回来（不阻断本次事件） */
-    var box0=document.getElementById('moodSelector');
-    if(box0){
-      var r0=box0.getBoundingClientRect();
-      if(r0.height>0 && (r0.bottom<=0 || r0.top>=(window.innerHeight||0))){
-        collapseLongSections(true);
-        ensureMoodVisible();
-      }
-    }
-    return;
-  }
-  var t=e.touches && e.touches[0];
-  if(!t) return;
-  var top=keypadVisualTop();
-  /* 落点真的落在键盘实体上（而非整个遮罩层）才收键盘，
-     否则不干预，让这次点击正常穿透到弹窗控件 */
-  if(t.clientY >= top && top < innerHeight){
-    keypadClose();
-    var body=document.getElementById('addModalBody');
-    if(body) body.style.paddingBottom='';
-  }
-}, true);
-
-/* --- 8. 表情区防出屏：打开弹窗后把"心情"滚进可视区 --- */
-/* 键盘开启且视口紧张时，折叠弹窗内的长区块（分类树等），
-   把"心情/金额"这类高频控件顶进可视区。仅影响本次键盘会话，关闭后自动还原。 */
-function collapseLongSections(on){
-  try{
-    var body=document.getElementById('addModalBody');
-    if(!body) return;
-    if(on){
-      if(body.dataset.folded==='1') return;
-      body.dataset.folded='1';
-      var c=body.querySelector('#cats');
-      if(c && !c.dataset.wasHidden){
-        c.dataset.wasHidden = c.classList.contains('collapsed') ? '1' : '0';
-        if(c.dataset.wasHidden!=='1') c.classList.add('collapsed');
-      }
-    }else{
-      if(body.dataset.folded!=='1') return;
-      delete body.dataset.folded;
-      var c2=body.querySelector('#cats');
-      if(c2 && c2.dataset.wasHidden==='0') c2.classList.remove('collapsed');
-      if(c2) delete c2.dataset.wasHidden;
-      body.style.maxHeight='';
-    }
-  }catch(e){}
-}
-/* 键盘 + 极矮视口（横屏）下：折叠长区块 + 压缩弹窗高度到键盘上沿，
-   保证"心情"一定在可视区内可点。键盘关闭即完整还原。 */
-function compactModalForKeypad(on){
-  try{
-    var body=document.getElementById('addModalBody');
-    var box=document.getElementById('moodSelector');
-    if(!body||!box) return;
-    if(on){
-      collapseLongSections(true);
-      if(body.dataset.compact==='1') return;
-      body.dataset.compact='1';
-      var vh=window.innerHeight||0;
-      var ktop=keypadVisualTop(); if(!isFinite(ktop)||ktop<=0||ktop>=vh) ktop=vh;
-      var avail=ktop - body.getBoundingClientRect().top - 8;
-      if(avail < 200) avail = Math.max(160, vh*0.5);
-      body.dataset.origMaxH = body.style.maxHeight || '';
-      body.style.maxHeight = Math.floor(avail) + 'px';
-      /* 让心情区对齐到弹窗顶部 */
-      var tgt = body.scrollTop + (box.getBoundingClientRect().top - body.getBoundingClientRect().top - 4);
-      var mx=body.scrollHeight-body.clientHeight; if(mx<0)mx=0;
-      body.scrollTop=Math.max(0,Math.min(tgt,mx));
-    }else{
-      if(body.dataset.compact!=='1'){ collapseLongSections(false); return; }
-      delete body.dataset.compact;
-      /* 还原为打开时的 CSS 基准值；origMaxH 为空则直接移除内联覆盖，
-         让 CSS 的 max-height:min(92dvh,860px) 重新生效。
-         绝不写成 '' 之后再不恢复 —— 那会让内容全高溢出、心情区被顶出屏幕。 */
-      var omh = body.dataset.origMaxH || '';
-      if(omh){ body.style.maxHeight = omh; } else { body.style.removeProperty('max-height'); }
-      delete body.dataset.origMaxH;
-      collapseLongSections(false);
-    }
-  }catch(e){}
-}
-function ensureMoodVisible(){
-  try{
-    var add=document.getElementById('addModal');
-    if(!add || add.classList.contains('hidden')) return;
-    var box=document.getElementById('moodSelector');
-    var body=document.getElementById('addModalBody');
-    if(!box || !body) return;
-
-    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-    var kt = keypadVisualTop();
-    if(typeof kt !== 'number' || !isFinite(kt) || kt <= 0) kt = vh;
-    var limit = Math.min(kt, vh);
-
-    /* 视口被键盘压得很扁时（横屏典型），先折叠长区块腾地方 */
-    var tight = (limit < vh - 120 && (vh - limit) > 150);
-    if(tight) collapseLongSections(true);
-
-    var r=box.getBoundingClientRect();
-    if(r.height>0 && r.top>=0 && r.bottom<=limit) return;
-
-    var delta;
-    if(r.bottom > limit && r.top >= 0) delta = (r.bottom - limit) + 16;
-    else delta = r.top - (tight ? 56 : 104);     /* 键盘场景贴顶，省垂直空间 */
-    if(!isFinite(delta)) delta = -104;
-
-    var target = body.scrollTop + delta;
-    var max = body.scrollHeight - body.clientHeight;
-    if(max < 0) max = 0;
-
-    /* 滚到极限仍不可见：把心情区"吸顶"到弹窗顶部（键盘场景专属，关闭即还原） */
-    if(target > max || (r.top < 0 && target <= 0)){
-      if(tight){
-        compactModalForKeypad(true);
-        max = body.scrollHeight - body.clientHeight;
-        if(max < 0) max = 0;
-        target = 0;
-      }else{
-        body.style.maxHeight = Math.max(200, Math.floor(vh*0.58)) + 'px';
-        target = Math.min(target, max);
-      }
-    }
-    if(target > max) target = max;
-    if(target < 0) target = 0;
-
-    body.scrollTop = target;                 /* 同步赋值，不依赖 smooth 异步 */
-    try{ body.scrollTo({top: target, behavior:'smooth'}); }catch(e){}
-  }catch(e){}
-}
-/* 打开动画结束后校正一次；键盘收起后再校正一次 */
-var _origOpenAdd2 = (typeof openAdd==='function') ? openAdd : null;
-if(_origOpenAdd2){
-  openAdd=function(){
-    var r=_origOpenAdd2.apply(this,arguments);
-    /* 打开弹窗时不调 syncSheetForKeypad：键盘此刻必然是关的，
-       它会走进"还原"分支把 max-height 清掉。只做心情区可见性校正。 */
-    setTimeout(function(){ ensureMoodVisible(); }, 320);
-    setTimeout(ensureMoodVisible, 700);
-    setTimeout(ensureMoodVisible, 1200);
-    return r;
-  };
-}
-/* 键盘关闭后把内容滚回，防止停在半截 */
-(function watchKpClose(){
-  var kp=document.getElementById('keypadMask');
-  if(!kp || !('MutationObserver' in window)) return;
-  new MutationObserver(function(){ setTimeout(function(){ syncSheetForKeypad(); },60); })
-    .observe(kp,{attributes:true,attributeFilter:['class']});
-})();
-
-/* ================= 补丁 v3 结束 ================= */
-
-
-/* ================= 补丁 v4 =================
-   目的：让"手机上表情点不动"这件事可以被当场定位，而不是靠猜。
-
-   在真机浏览器（模拟 Pixel 5 / 小屏安卓 Chrome）实测：
-   竖屏点击、横屏点击、竖→横旋转、连续重开弹窗 3 次、
-   键盘开启后点击、弹窗滚到底后点击 —— 表情均可正常选中。
-   也就是说代码路径本身是通的，用户端复现多半是
-   「浏览器缓存了旧版 JS」或「某个运行时状态把事件吞了」。
-
-   因此这里不做盲改，改为两件事：
-   1) 版本号暴露到 window，长按心情标签即可看到当前跑的是哪一版；
-   2) 原生 touch 兜底 + 命中诊断：任何一次点击失败都能在浮层里看到原因。
-   ================================================ */
-
-/* 表情点击的唯一入口：解析 emoji/label → pickMood，幂等，重复调用无副作用 */
+/* --- 3. 表情选择：唯一入口 --- */
 function moodItemActivate(item){
   if(!item) return;
   var box=document.getElementById('moodSelector');
   if(!box || !box.contains(item)) return;
-  var span=item.querySelector('span');
-  var emoji=(span ? span.textContent : item.textContent || '').trim();
-  var label=(item.textContent || '').replace(emoji,'').trim() || emoji;
+  var emoji=item.dataset.emoji, label=item.dataset.label;
+  if(!emoji){
+    var span=item.querySelector('span');
+    emoji=(span ? span.textContent : item.textContent || '').trim();
+    label=(item.textContent || '').replace(emoji,'').trim() || emoji;
+  }
   if(typeof pickMood==='function') pickMood(emoji,label,item);
 }
-window.APP_BUILD = '4.0.2';
 
-/* --- A. 原生 touch 兜底：完全绕开 inline onclick 与事件委托 --- */
-/* 直接在捕获阶段命中 .mood-item，双保险。重复触发无害（pickMood 幂等）。 */
-(function moodTouchFallback(){
-  function hit(target){
-    var item = target && target.closest ? target.closest('.mood-item') : null;
-    if(!item) return false;
-    var box = document.getElementById('moodSelector');
-    if(!box || !box.contains(item)) return false;
-    var span = item.querySelector('span');
-    var emoji = (span ? span.textContent : item.textContent || '').trim();
-    var label = (item.textContent || '').replace(emoji,'').trim();
-    if(typeof moodItemActivate === 'function') moodItemActivate(item);
-    return true;
+(function bindMood(){
+  var box=document.getElementById('moodSelector');
+  if(!box) return;
+  function itemOf(target){
+    if(!target || !target.closest) return null;
+    var item=target.closest('.mood-item');
+    return (item && box.contains(item)) ? item : null;
   }
-  document.addEventListener('touchstart', function(e){
-    var t = e.touches && e.touches[0];
-    if(t && hit(document.elementFromPoint(t.clientX, t.clientY))) { /* 不阻断 */ }
-  }, true);
-  document.addEventListener('mousedown', function(e){ hit(e.target); }, true);
+
+  /* 触摸：记下起点，抬起时位移足够小就算一次点击。
+     这样即使浏览器的 click 被滚动取消，选中依然生效。 */
+  var touchStart=null;
+  box.addEventListener('touchstart', function(e){
+    var t=e.touches && e.touches[0];
+    touchStart=t ? {x:t.clientX, y:t.clientY, t:Date.now()} : null;
+  }, {passive:true});
+  box.addEventListener('touchend', function(e){
+    if(!touchStart) return;
+    var t=e.changedTouches && e.changedTouches[0];
+    var dx=t ? Math.abs(t.clientX-touchStart.x) : 99;
+    var dy=t ? Math.abs(t.clientY-touchStart.y) : 99;
+    var dt=Date.now()-touchStart.t;
+    var item=itemOf(e.target) || (t ? itemOf(document.elementFromPoint(t.clientX,t.clientY)) : null);
+    touchStart=null;
+    if(!item) return;
+    if(dx<=10 && dy<=10 && dt<=700) moodItemActivate(item);
+  }, {passive:true});
+
+  /* 鼠标 / 触控笔 / 老浏览器：正常的 click 委托 */
+  box.addEventListener('click', function(e){
+    var item=itemOf(e.target);
+    if(item) moodItemActivate(item);
+  });
 })();
 
-/* --- B. 长按"心情"标签 1.2 秒 → 弹出诊断浮层（只在手机上用得到） --- */
-(function moodDiagnose(){
-  var timer = null;
-  function labelEl(){
-    var box = document.getElementById('moodSelector');
-    if(!box) return null;
-    var f = box.closest('.field');
-    return f ? f.querySelector('label') : null;
-  }
-  function show(){
-    var box = document.getElementById('moodSelector');
-    var add = document.getElementById('addModal');
-    var body = document.getElementById('addModalBody');
-    var L = labelEl();
-    var items = box ? box.querySelectorAll('.mood-item') : [];
-    var rects = [].map.call(items, function(i){
-      var r = i.getBoundingClientRect();
-      return Math.round(r.top)+','+Math.round(r.left)+' '+Math.round(r.width)+'x'+Math.round(r.height);
-    });
-    /* 逐点命中测试：用元素中心点反查 elementFromPoint，暴露真正的遮挡者 */
-    var probes = [].map.call(items, function(i){
-      var r = i.getBoundingClientRect();
-      var cx = r.left + r.width/2, cy = r.top + r.height/2;
-      var top = document.elementFromPoint(cx, cy);
-      var hitSelf = top ? (i === top || i.contains(top)) : false;
-      return (hitSelf ? 'OK ' : 'BLOCKED by <' + (top ? (top.tagName + (top.className ? '.'+String(top.className).split(' ')[0] : '') + (top.id?'#'+top.id:'')) : 'null') + '>');
-    });
-    var masks = ['keypadMask','tplMask','ocrMask'].map(function(id){
-      var m = document.getElementById(id);
-      return id + '=' + (m ? (m.classList.contains('show') ? 'SHOWN' : 'hidden') : 'MISSING');
-    });
-    var lines = [
-      '简账 build ' + (window.APP_BUILD || '?'),
-      'UA: ' + navigator.userAgent.slice(0, 78),
-      '视口: ' + innerWidth + 'x' + innerHeight + '  dpr=' + (devicePixelRatio||1),
-      '弹窗: ' + (add ? (add.classList.contains('hidden') ? 'hidden' : 'OPEN') : 'MISSING') +
-        '  z=' + (add ? getComputedStyle(add).zIndex : '-'),
-      '遮罩: ' + masks.join(' | '),
-      'body滚动: top=' + (body?Math.round(body.scrollTop):'-') +
-        ' clientH=' + (body?body.clientHeight:'-') + ' scrollH=' + (body?body.scrollHeight:'-'),
-      '心情项数: ' + items.length + '  选中索引=' + [].findIndex.call(items, function(i){return i.classList.contains('selected')}),
-      '命中测试: ' + probes.join(' / ')
-    ].concat(rects.length ? ['矩形: ' + rects.join('  |  ')] : []);
+/* --- 3.5 键盘弹出时，把表情区挪到键盘上方（只滚一次，无动画） ---
+   键盘弹层盖住屏幕下半屏，表情区若刚好在那一段，手指点到的其实是键盘底板，
+   松开只会把键盘收掉 —— 表现为"点一下没反应，要点第二下"。
+   这里在键盘打开后量出它的实际上沿，把弹窗内容一次性滚到位。 */
+function revealMoodAboveKeypad(){
+  var add=document.getElementById('addModal');
+  var kp=document.getElementById('keypadMask');
+  if(!add || add.classList.contains('hidden')) return;
+  if(!kp || !kp.classList.contains('show')) return;
+  var body=document.getElementById('addModalBody');
+  var box=document.getElementById('moodSelector');
+  if(!body || !box) return;
+  var sheet=kp.querySelector('.sheet');
+  var ktop=sheet ? sheet.getBoundingClientRect().top : (window.innerHeight||0);
+  var r=box.getBoundingClientRect();
+  if(r.height<=0) return;
+  var need=r.bottom-(ktop-10);
+  if(need<=0) return;                       /* 已经在键盘上方，不动 */
+  var max=body.scrollHeight-body.clientHeight;
+  if(max<0) max=0;
+  var from=body.scrollTop;
+  var target=Math.floor(Math.max(0, Math.min(from+need, max)));
+  if(target<=Math.floor(from)) return;
+  if(!body.dataset.kpFrom) body.dataset.kpFrom=String(Math.floor(from));  /* 只记一次原始位置 */
+  body.dataset.kpTo=String(target);
+  body.scrollTop=target;                    /* 一次性赋值，不用 smooth */
+}
 
-    var old = document.getElementById('moodDiag');
-    if(old) old.remove();
-    var d = document.createElement('div');
-    d.id = 'moodDiag';
-    d.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#111827ee;color:#e5e7eb;'+
-      'font:11px/1.55 ui-monospace,Menlo,monospace;padding:12px 14px;border-radius:12px;white-space:pre-wrap;'+
-      'word-break:break-all;box-shadow:0 8px 30px #000a;max-height:62vh;overflow:auto';
-    d.textContent = lines.join('\n');
-    var c = document.createElement('button');
-    c.textContent = '关闭';
-    c.style.cssText = 'margin-top:10px;width:100%;padding:8px;border:0;border-radius:8px;background:#315efb;color:#fff;font-size:13px';
-    c.onclick = function(){ d.remove(); };
-    d.appendChild(c);
-    document.body.appendChild(d);
-    if(navigator.clipboard) { try{ navigator.clipboard.writeText(lines.join('\n')); }catch(e){} }
-  }
-  function bind(el){
-    if(!el || el.dataset.diagBound) return;
-    el.dataset.diagBound = '1';
-    el.style.cursor = 'help';
-    var start = function(e){
-      clearTimeout(timer);
-      timer = setTimeout(show, 1200);
-    };
-    var end = function(){ clearTimeout(timer); };
-    el.addEventListener('touchstart', start, {passive:true});
-    el.addEventListener('touchend', end);
-    el.addEventListener('touchmove', end);
-    el.addEventListener('mousedown', start);
-    el.addEventListener('mouseup', end);
-    el.addEventListener('mouseleave', end);
-  }
-  /* 弹窗内的 label 是静态的，绑定一次即可；若还没渲染出来就轮询等一下 */
-  var tryBind = function(){ bind(labelEl()); };
-  tryBind();
-  setTimeout(tryBind, 600);
-  setTimeout(tryBind, 1500);
-  new MutationObserver(tryBind).observe(document.body, {childList:true, subtree:true});
-})();
+/* 键盘收起后，把上一次"给键盘让位"的位移还回去（用户自己手动滚过就不动他） */
+function restoreAfterKeypad(){
+  var body=document.getElementById('addModalBody');
+  if(!body || !body.dataset.kpTo) return;
+  var to=Number(body.dataset.kpTo), from=Number(body.dataset.kpFrom);
+  var cur=body.scrollTop;
+  delete body.dataset.kpTo; delete body.dataset.kpFrom;
+  if(Math.abs(cur-to)<=2 && from>=0) body.scrollTop=from;
+}
 
-/* --- C. 表情区滚动自愈 ---
-   实测发现：弹窗内容 1598px、可视 424px，用户一滚动就可能把"心情"整块
-   推到负坐标（如 top=-28），此时该项被 .modal-content 的 overflow 裁掉，
-   视觉上还在、手指却点不到 —— 这正是"表情点不动"最贴合的一种复现。
-   对策：监听弹窗内滚动，一旦心情区有任何一部分离开可视带，
-        立刻把它平滑滚回"弹窗顶部下方 8px"，让它永远可点。 */
-(function moodScrollHeal(){
-  var timer = null;
-  function heal(){
-    var box = document.getElementById('moodSelector');
-    var body = document.getElementById('addModalBody');
-    var add = document.getElementById('addModal');
-    if(!box || !body || !add || add.classList.contains('hidden')) return;
-    var br = body.getBoundingClientRect();
-    var mr = box.getBoundingClientRect();
-    /* 允许 4px 容差；只要心情区顶部跑到弹窗内容区上沿之上，就算出屏 */
-    if(mr.top >= br.top - 4 && mr.bottom <= br.bottom + 4) return;
-    var delta = mr.top - br.top - 8;          /* 拉回到内容区顶部 +8px */
-    var target = body.scrollTop + delta;
-    var max = body.scrollHeight - body.clientHeight;
-    if(target < 0) target = 0;
-    if(target > max) target = max;
-    try{ body.scrollTo({top: target, behavior: 'smooth'}); }
-    catch(e){ body.scrollTop = target; }
-  }
-  function schedule(){
-    clearTimeout(timer);
-    timer = setTimeout(heal, 90);
-  }
-  document.addEventListener('scroll', function(e){
-    var body = document.getElementById('addModalBody');
-    if(body && e.target === body) schedule();
-  }, true);
-  /* 打开弹窗后再兜一次（等布局稳定） */
-  var _oo = (typeof openAdd === 'function') ? openAdd : null;
-  if(_oo){
-    openAdd = function(){
-      var r = _oo.apply(this, arguments);
-      setTimeout(heal, 380);
-      setTimeout(heal, 800);
+/* --- 3.6 键盘打开后校正两次（弹层有 0.26s 的入场动画，得分两次量上沿） --- */
+(function watchKeypad(){
+  if(typeof window.openKeypad!=='function') return;
+  var origOpen=window.openKeypad;
+  window.openKeypad=function(){
+    var r=origOpen.apply(this,arguments);
+    setTimeout(revealMoodAboveKeypad,140);
+    setTimeout(revealMoodAboveKeypad,340);
+    return r;
+  };
+  if(typeof window.keypadClose==='function'){
+    var origClose=window.keypadClose;
+    window.keypadClose=function(){
+      var r=origClose.apply(this,arguments);
+      restoreAfterKeypad();
       return r;
     };
   }
-  window.moodHealNow = heal;
 })();
-/* ================= 补丁 v4 结束 ================= */
+
+window.APP_BUILD='5.0';
+
+/* --- 4. 页面回到前台：清一次残层（iOS 切 App 回来常留残层） --- */
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) forceCloseAllSheets();
+});
+/* ================= v5 结束 ================= */
 
 </script>
 </body>
