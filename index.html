@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<title>简账</title>
+<title>简账 · 旗舰版</title>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315efb'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3E简%3C/text%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1315,11 +1315,12 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
 <div class="sheet-mask" id="ocrMask" onclick="if(event.target===this)closeOcr()">
  <div class="sheet">
    <div class="row"><b style="font-size:17px">📷 识图记账</b><button class="secondary" onclick="closeOcr()" style="padding:6px 12px">关闭</button></div>
-   <p class="hint" style="margin:9px 0 12px">上传小票或账单截图，自动拆成多笔。改过的分类会被记住。</p>
+   <p class="hint" style="margin:9px 0 12px">上传小票或账单截图，自动拆成多笔。改过的分类会被记住。<b>混元视觉</b>能看懂整张图，手写字、模糊小票、菜单截图都认得。</p>
    <div style="display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:13px;flex-wrap:wrap">
      <span class="muted">识别引擎</span>
      <select id="ocrEngineSelect" onchange="setOcrEngine(this.value)" style="flex:1;min-width:130px;border:1px solid #e7eaf0;border-radius:8px;padding:6px 8px;font-size:12px;background:#fafbfc;color:var(--ink)">
-       <option value="local">📱 本地离线（免费·推荐，不上传图片）</option>
+       <option value="hunyuan">🤖 混元视觉大模型（最准，需配置中转）</option>
+       <option value="local">📱 本地离线（免费·无限制，不上传图片）</option>
        <option value="cloud">☁️ 云端 OCR.space（免费额度，需联网）</option>
      </select>
      <button class="secondary" onclick="openOcrSettings()" style="padding:6px 10px;font-size:12px">设置</button>
@@ -1341,6 +1342,15 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
    <div class="row"><b style="font-size:17px">☁️ 云端 OCR 设置</b><button class="secondary" onclick="closeOcrSettings()" style="padding:6px 10px">关闭</button></div>
    <p class="hint" style="margin:10px 0">免费额度：无需注册 <b>500 次/天/IP</b>；注册后 <b>25000 次/月</b>。图片会上传到 ocr.space 服务器，处理完即删除，敏感票据请改用本地引擎。</p>
    <div class="field"><label>OCR.space API Key（留空则用公共测试 Key）</label><input type="text" id="ocrSpaceKeyInput" placeholder="helloworld 或你自己的 Key" autocomplete="off"></div>
+   <div class="field"><label>混元中转地址（Cloudflare Worker）</label><input type="text" id="hunyuanProxyInput" placeholder="https://你的名字.workers.dev" autocomplete="off"><div class="hint" style="margin-top:5px;font-size:12px">留空则使用内置中转。API Key 存在中转端，不写在本文件里，更安全。</div></div>
+   <div class="field"><label>混元模型</label>
+     <select id="hunyuanModelInput">
+       <option value="hunyuan-vision-1.5-instruct">hunyuan-vision-1.5-instruct（视觉·推荐）</option>
+       <option value="hunyuan-turbos-vision">hunyuan-turbos-vision（更快）</option>
+       <option value="hunyuan-t1-vision">hunyuan-t1-vision（更强推理）</option>
+       <option value="hy4">hy4（TokenHub 新平台）</option>
+     </select>
+   </div>
    <div class="field"><label>识别语言</label>
      <select id="ocrSpaceLangInput">
        <option value="chs">中文简体（chs）</option>
@@ -1357,7 +1367,7 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
      </select>
    </div>
    <button class="primary" onclick="saveOcrSettings()">保存设置</button>
-   <p class="hint" style="margin:12px 0 0">免费 Key 申请：打开 ocr.space → 右上角 <b>Free OCR API</b> → 填邮箱获取 Key，不要信用卡。</p>
+   <p class="hint" style="margin:10px 0 0;font-size:12px"><b>混元视觉怎么开：</b>① 腾讯云控制台开通混元 → API KEY 管理创建密钥；② 打开 workers.cloudflare.com 新建 Worker，粘贴本目录 <b>CF-Worker-混元中转.js</b> 的内容，把 API_KEY 填上并 Deploy；③ 把得到的 workers.dev 地址填到上面（也可留空用内置中转）。<br>新用户有 100 万 tokens 免费额度，有效期 1 年。</p><p class="hint" style="margin:12px 0 0">免费 Key 申请：打开 ocr.space → 右上角 <b>Free OCR API</b> → 填邮箱获取 Key，不要信用卡。</p>
  </div>
 </div>
 
@@ -1544,6 +1554,16 @@ let currentMood = { emoji: '😐', label: '刚需' };
 
 function pickMood(emoji, label, el) {
   currentMood = { emoji: emoji, label: label };
+  /* el 缺省（如 openAdd 内部重置调用）时，自动对齐到首个匹配项，
+     避免"清空全部高亮却无人加回"导致心情区看起来点不动 */
+  if (!el) {
+    var items = document.querySelectorAll('#moodSelector .mood-item');
+    for (var i = 0; i < items.length; i++) {
+      var t = (items[i].textContent || '').trim();
+      if (t === (emoji + label) || t.indexOf(label) >= 0) { el = items[i]; break; }
+    }
+    if (!el && items.length) el = items[0];
+  }
   document.querySelectorAll('#moodSelector .mood-item').forEach(function(item) {
     item.classList.remove('selected');
   });
@@ -3669,13 +3689,16 @@ let ocrWorker = null; let ocrLoading = false; let lastOcrText = ''; let lastPars
 
 /* ===================== 云端 OCR（OCR.space 免费） ===================== */
 const OCR_SPACE_KEY = 'jianzhang_ocr_space_cfg_v1';
-let ocrSpaceCfg = loadStorage(OCR_SPACE_KEY, { engine: 'local', apiKey: '', lang: 'chs', ocrEngine: '1' });
+let ocrSpaceCfg = loadStorage(OCR_SPACE_KEY, { engine: 'local', apiKey: '', lang: 'chs', ocrEngine: '1', hunyuanProxy: '', hunyuanModel: 'hunyuan-vision-1.5-instruct' });
 
 function setOcrEngine(v) {
   ocrSpaceCfg.engine = v;
   localStorage.setItem(OCR_SPACE_KEY, JSON.stringify(ocrSpaceCfg));
   const resEl = document.getElementById('ocrResult');
-  if (v === 'cloud') {
+  if (v === 'hunyuan') {
+    toast('已切换：混元视觉大模型');
+    if (resEl && resEl.classList.contains('show')) resEl.classList.remove('show');
+  } else if (v === 'cloud') {
     toast(ocrSpaceCfg.apiKey ? '已切换：云端 OCR' : '已切换：云端 OCR（用公共测试 Key）');
     if (resEl && resEl.classList.contains('show') && /本地|Tesseract|资源加载失败/.test(resEl.textContent)) resEl.classList.remove('show');
   } else {
@@ -3687,6 +3710,8 @@ function openOcrSettings() {
   document.getElementById('ocrSpaceKeyInput').value = ocrSpaceCfg.apiKey || '';
   document.getElementById('ocrSpaceLangInput').value = ocrSpaceCfg.lang || 'chs';
   document.getElementById('ocrSpaceOcrEngineInput').value = ocrSpaceCfg.ocrEngine || '1';
+  const hp = document.getElementById('hunyuanProxyInput'); if (hp) hp.value = ocrSpaceCfg.hunyuanProxy || '';
+  const hm = document.getElementById('hunyuanModelInput'); if (hm) hm.value = ocrSpaceCfg.hunyuanModel || 'hunyuan-vision-1.5-instruct';
   document.getElementById('ocrSettingsModal').classList.remove('hidden');
 }
 function closeOcrSettings() { document.getElementById('ocrSettingsModal').classList.add('hidden'); }
@@ -3694,6 +3719,10 @@ function saveOcrSettings() {
   ocrSpaceCfg.apiKey = (document.getElementById('ocrSpaceKeyInput').value || '').trim();
   ocrSpaceCfg.lang = document.getElementById('ocrSpaceLangInput').value || 'chs';
   ocrSpaceCfg.ocrEngine = document.getElementById('ocrSpaceOcrEngineInput').value || '1';
+  const hp2 = document.getElementById('hunyuanProxyInput');
+  const hm2 = document.getElementById('hunyuanModelInput');
+  if (hp2) ocrSpaceCfg.hunyuanProxy = (hp2.value || '').trim();
+  if (hm2) ocrSpaceCfg.hunyuanModel = hm2.value || 'hunyuan-vision-1.5-instruct';
   localStorage.setItem(OCR_SPACE_KEY, JSON.stringify(ocrSpaceCfg));
   closeOcrSettings();
   toast('设置已保存');
@@ -3763,6 +3792,147 @@ async function recognizeWithOcrSpace(imageData) {
   if (resEl) resEl.textContent = '云端识别完成，正在解析…';
   return text || '';
 }
+/* ==================== 混元视觉大模型 =====================
+   为什么需要中转：混元 OpenAI 兼容接口不返回 CORS 头，
+   浏览器（含 file:// 直接打开）会被同源策略拦截，必须经一层转发。
+   中转用 Cloudflare Worker（免费），API Key 只存在 Worker 里。
+   ========================================================= */
+const HUNYUAN_DEFAULT_PROXY = 'https://jianzhang-hunyuan.worker.dev';
+
+/* 分类白名单：直接取自用户自己的分类树，保证模型不会瞎编路径 */
+function buildCategoryWhitelist() {
+  const out = [];
+  function walk(node, prefix) {
+    for (const k of Object.keys(node)) {
+      const path = prefix ? prefix + '/' + k : k;
+      out.push(path);
+      const sub = node[k] && node[k].subs;
+      if (sub && Object.keys(sub).length) walk(sub, path);
+    }
+  }
+  walk(getTree('支出'), '');
+  walk(getTree('收入'), '');
+  return out;
+}
+
+/* 容错解析模型返回：可能带 markdown 围栏、前后废话、全角符号 */
+function parseModelJSON(raw) {
+  if (!raw) return [];
+  let t = String(raw).trim();
+  t = t.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  const s = t.indexOf('['), e = t.lastIndexOf(']');
+  if (s >= 0 && e > s) t = t.slice(s, e + 1);
+  t = t.replace(/[“”]/g, '"').replace(/[＄]/g, '$');
+  let arr;
+  try { arr = JSON.parse(t); } catch (err) {
+    // 单条对象兜底
+    try { const o = JSON.parse(t); arr = Array.isArray(o) ? o : [o]; }
+    catch (e2) { throw new Error('模型返回的不是合法 JSON'); }
+  }
+  if (!Array.isArray(arr)) arr = [arr];
+  return arr;
+}
+
+/* 把模型结果对齐到真实分类树：路径不存在就降级到一级，再不行丢进"其他/杂项" */
+function normalizeCategoryPath(type, catPath, whitelist) {
+  const list = whitelist && whitelist.length ? whitelist : buildCategoryWhitelist();
+  const p = String(catPath || '').trim().replace(/^收入\//, '').replace(/^支出\//, '');
+  const FALLBACK = '其他/杂项';
+  if (!p) return FALLBACK;
+  // ① 原样命中（含一级分类，如"购物"）
+  if (list.indexOf(p) >= 0) return p;
+  const top = p.split('/')[0];
+  // ② 一级分类本身合法，但没写子级 → 直接返回该一级
+  if (list.indexOf(top) >= 0 && p.indexOf('/') < 0) return top;
+  // ③ 一级合法、子级是模型瞎编 → 降级到该一级下的第一个子分类
+  const subs = list.filter(x => x.indexOf(top + '/') === 0);
+  if (subs.length) return subs[0];
+  // ④ 一级就完全不认识 → 兜底
+  return FALLBACK;
+}
+
+async function recognizeWithHunyuan(imageData) {
+  const proxy = (ocrSpaceCfg.hunyuanProxy || '').trim() || HUNYUAN_DEFAULT_PROXY;
+  const model = ocrSpaceCfg.hunyuanModel || 'hunyuan-vision-1.5-instruct';
+  const whitelist = buildCategoryWhitelist();
+  const todayStr = today();
+
+  const prompt = [
+    '你是记账助手。请识别这张图片（小票/收据/账单截图/菜单/转账页面/手写在纸上都可以），把里面每一笔消费都提取出来。',
+    '',
+    '严格输出 JSON 数组，不要任何解释文字、不要 markdown 代码块。每个元素格式：',
+    '{"type":"支出","category":"餐饮/午餐","amount":28.5,"note":"午餐","date":"' + todayStr + '"}',
+    '',
+    '规则：',
+    '1. category 必须从下面这份分类清单里原样挑选，一个字都不能改，不许自己造：',
+    '   ' + whitelist.join('、'),
+    '2. type 只能是 "支出" 或 "收入"。退款、报销、工资、红包属于收入。',
+    '3. amount 只填数字，不要货币符号。小票上的"合计/实付/应付"优先当作该笔金额。',
+    '4. date 格式 YYYY-MM-DD；图上没有日期就用 ' + todayStr + '。',
+    '5. note 写商家名或商品名，20 字以内，方便日后回忆。',
+    '6. 如果图上确实没有任何消费信息，返回空数组 []。',
+    '7. 图模糊或看不清时，宁可少提取也不要猜金额。'
+  ].join('\n');
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  let json;
+  try {
+    const resp = await fetch(proxy, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: model,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image_url', image_url: { url: imageData } },
+            { type: 'text', text: prompt }
+          ]
+        }],
+        stream: false
+      })
+    });
+    const text = await resp.text();
+    let payload;
+    try { payload = JSON.parse(text); }
+    catch (e) { throw new Error('中转返回非 JSON（HTTP ' + resp.status + '）：' + text.slice(0, 160)); }
+    if (!resp.ok || payload.error) {
+      const m = (payload.error && (payload.error.message || payload.error)) || ('HTTP ' + resp.status);
+      throw new Error(String(m).slice(0, 240));
+    }
+    const choice = (payload.choices && payload.choices[0]) || {};
+    const content = (choice.message && (choice.message.content || choice.message.reasoning_content)) || '';
+    json = content;
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('请求超时（60秒），请检查网络或换本地引擎');
+    if (/Failed to fetch|NetworkError|Load failed/i.test(e.message || '')) {
+      throw new Error('连不上中转地址。请确认 Cloudflare Worker 已部署且地址填对，或改用本地引擎');
+    }
+    throw e;
+  } finally { clearTimeout(timer); }
+
+  const arr = parseModelJSON(json);
+  const out = [];
+  arr.forEach(item => {
+    if (!item || typeof item !== 'object') return;
+    const amt = Number(item.amount);
+    if (!isFinite(amt) || amt <= 0) return;
+    const type = item.type === '收入' ? '收入' : '支出';
+    out.push({
+      type: type,
+      category: normalizeCategoryPath(type, item.category, whitelist),
+      amount: Math.round(amt * 100) / 100,
+      note: String(item.note || '识图记账').slice(0, 20),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : todayStr,
+      icon: type === '收入' ? '💰' : '🍜'
+    });
+  });
+  return out;
+}
+/* ==================== 混元视觉结束 ==================== */
+
 /* ==================== 云端 OCR 结束 ==================== */
 
 const OCR_ASSET_BASE = './tesseract-assets/';
@@ -3805,6 +3975,32 @@ function ocrFromFile(input){
     const resEl = document.getElementById('ocrResult'); resEl.classList.add('show'); resEl.textContent = '正在识别…';
     document.getElementById('ocrUseLastBtn').disabled = true;
     document.getElementById('ocrParsed').classList.remove('show'); document.getElementById('ocrParsed').innerHTML = '';
+
+    // ===== 混元视觉大模型分支 =====
+    if (ocrSpaceCfg.engine === 'hunyuan') {
+      try {
+        const list = await recognizeWithHunyuan(imageData);
+        lastOcrText = '【混元视觉识别】\n' + list.map(x => `${x.type} ${x.category} ${x.amount} ${x.note}`).join('\n');
+        resEl.textContent = '混元识别完成：\n' + (list.length ? list.map(x => `${x.type}｜${x.category}｜¥${x.amount}｜${x.note}`).join('\n') : '（没认出消费内容）');
+        if (list.length > 0) {
+          list.forEach(x => { if (x.note && x.note.length > 1 && ocrLearn[x.note]) x.category = ocrLearn[x.note]; });
+          lastParsedList = list;
+          pendingOcrList = list.map(x => ({...x}));
+          document.getElementById('ocrUseLastBtn').disabled = false;
+          renderParsedPreview(list);
+          openOcrModal();
+          toast(`混元识别到 ${list.length} 条，请确认`);
+        } else {
+          lastParsedList = [];
+          resEl.textContent += '\n\n换个角度重拍，或切到本地引擎再试。';
+        }
+      } catch (e) {
+        resEl.textContent = '混元识别失败：' + (e.message || e);
+        toast('混元识别失败，看下方提示');
+      }
+      input.value = '';
+      return;
+    }
 
     // ===== 云端 OCR 分支（免费，无需语言包）=====
     if (ocrSpaceCfg.engine === 'cloud') {
@@ -4118,12 +4314,6 @@ function addCustomLevel(parentPath, level){
 }
 
 function openAdd(t='支出', c){
-currentMood = { emoji: '😐', label: '刚需' };
-document.querySelectorAll('#moodSelector .mood-item').forEach(function(item) {
-  item.classList.remove('selected');
-});
-var firstMood = document.querySelector('#moodSelector .mood-item');
-if (firstMood) firstMood.classList.add('selected');
   editingEntryId = null; setType(t);
   if (c) {
     const tree = getTree(type); const parts = c.split('/');
@@ -4429,6 +4619,90 @@ bindSwipeRows();
   if (changed) persist();
 })();
 setTimeout(maybeOnboard, 520);
+
+/* ================= 移动端点击修复补丁 v2 =================
+   问题：手机上线情/所有控件点不动
+   根因：.sheet-mask（ocrMask / keypadMask / tplMask）z-index:22，
+        高于 #addModal 的 z-index:8。遮罩一旦残留就盖住整个弹窗，
+        点击全被它吞掉。PC 鼠标不易触发该时序，故只在手机复现。
+   对策：1) 层级归一  2) 打开弹窗强制关遮罩  3) 事件委托+触摸兜底
+        4) 兜底自检自动清除残留遮罩 ========================= */
+
+/* --- 1. 层级归一：弹窗必须高于任何 sheet-mask --- */
+(function fixLayers(){
+  var add=document.getElementById('addModal');
+  if(add) add.style.zIndex='30';
+  var picker=document.getElementById('iconPickerModal');
+  if(picker) picker.style.zIndex='32';
+  var ocrSet=document.getElementById('ocrSettingsModal');
+  if(ocrSet) ocrSet.style.zIndex='32';
+})();
+
+/* --- 2. 关闭全部底部遮罩（幂等，可反复调用） --- */
+function forceCloseAllSheets(){
+  ['keypadMask','tplMask','ocrMask'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.classList.remove('show');
+  });
+}
+
+/* --- 3. 兜底自检：任何遮罩显示时，若其下层存在更高层的可见弹窗，自动隐藏遮罩 --- */
+function assertNoStaleMask(){
+  var masks=['keypadMask','tplMask','ocrMask'];
+  var modals=['addModal','ocrModal','quickAddModal','imageModal'];
+  masks.forEach(function(mid){
+    var m=document.getElementById(mid);
+    if(!m || !m.classList.contains('show')) return;
+    var mz=parseInt(getComputedStyle(m).zIndex||'0',10);
+    for(var i=0;i<modals.length;i++){
+      var d=document.getElementById(modals[i]);
+      if(!d || d.classList.contains('hidden')) continue;
+      var dz=parseInt(getComputedStyle(d).zIndex||'0',10);
+      if(dz>=mz){ m.classList.remove('show'); break; }
+    }
+  });
+}
+document.addEventListener('touchstart', function(){ setTimeout(assertNoStaleMask,0); }, true);
+document.addEventListener('pointerdown', function(){ setTimeout(assertNoStaleMask,0); }, true);
+/* 页面回到前台时清一次（iOS 切 App 回来常留残层） */
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) forceCloseAllSheets();
+});
+
+/* --- 4. 心情选择：事件委托 + 触摸兜底，不依赖 inline onclick --- */
+(function bindMoodDelegated(){
+  var box=document.getElementById('moodSelector');
+  if(!box) return;
+  function handle(target){
+    if(!target) return;
+    var item=target.closest ? target.closest('.mood-item') : null;
+    if(!item || !box.contains(item)) return;
+    var span=item.querySelector('span');
+    var emoji=(span ? span.textContent : item.textContent || '').trim();
+    var label=(item.textContent || '').replace(emoji,'').trim();
+    if(!label) label=emoji;
+    if(typeof pickMood==='function') pickMood(emoji,label,item);
+  }
+  box.addEventListener('click', function(e){ handle(e.target); });
+  /* touchEnd 兜底：部分安卓 WebView 对 inline onclick 响应不稳 */
+  box.addEventListener('touchend', function(e){
+    var t=e.changedTouches && e.changedTouches[0];
+    if(t) handle(document.elementFromPoint(t.clientX,t.clientY));
+  }, {passive:true});
+})();
+
+/* --- 5. 打开记账弹窗时，强制收起所有遮罩 --- */
+(function wrapOpenAdd(){
+  if(typeof openAdd==='function'){
+    var orig=openAdd;
+    openAdd=function(){
+      forceCloseAllSheets();
+      return orig.apply(this, arguments);
+    };
+  }
+})();
+/* ================= 补丁结束 ================= */
+
 </script>
 </body>
 </html>
