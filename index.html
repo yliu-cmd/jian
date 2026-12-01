@@ -502,7 +502,9 @@ body.text-light:not(.mode-glass) .rank-card {
 .recording-btn.listening { background: var(--red); color: #fff; animation: pulse 1.5s infinite; }
 
 /* 情绪选择 */
-.mood-selector { display: flex; gap: 10px; overflow-x: auto; padding: 5px 0; }
+.mood-selector { display: flex; gap: 6px; flex-wrap: nowrap; padding: 5px 0; }
+.mood-selector .mood-item { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: 22px; }
+@media (max-width: 400px){ .mood-selector .mood-item { font-size: 20px; } }
 .mood-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 24px; cursor: pointer; padding: 8px 12px; background: #f5f7fb; border-radius: 12px; transition: all 0.2s; border: 2px solid transparent; flex-shrink: 0; }
 .mood-item.selected { border-color: var(--accent); background: #eef2ff; transform: scale(1.05); }
 .mood-item span { font-size: 12px; color: #55617a; pointer-events: none; }
@@ -4681,7 +4683,7 @@ document.addEventListener('visibilitychange', function(){
     var emoji=(span ? span.textContent : item.textContent || '').trim();
     var label=(item.textContent || '').replace(emoji,'').trim();
     if(!label) label=emoji;
-    if(typeof pickMood==='function') pickMood(emoji,label,item);
+    if(typeof moodItemActivate==='function') moodItemActivate(item);
   }
   box.addEventListener('click', function(e){ handle(e.target); });
   /* touchEnd 兜底：部分安卓 WebView 对 inline onclick 响应不稳 */
@@ -4689,6 +4691,30 @@ document.addEventListener('visibilitychange', function(){
     var t=e.changedTouches && e.changedTouches[0];
     if(t) handle(document.elementFromPoint(t.clientX,t.clientY));
   }, {passive:true});
+})();
+
+/* --- 4.5 max-height 守护 ---
+     兜底：只要记账弹窗开着，#addModalBody 必须有有效 max-height。
+     任何路径（键盘开合、旋转、 visibilitychange、第三方补丁）把它清掉，
+     都会让 1600px 内容全高溢出、被 align-items:flex-end 顶出屏幕，
+     心情区落到负坐标 → 手机上"点不动表情"。这里周期性自检并复位。 */
+(function guardModalMaxHeight(){
+  var BASE = 'min(92dvh, 860px)';
+  function check(){
+    var add = document.getElementById('addModal');
+    var body = document.getElementById('addModalBody');
+    if(!add || !body || add.classList.contains('hidden')) return;
+    /* 键盘确实开着时交给键盘逻辑管，不争抢 */
+    if(body.dataset.compact === '1') return;
+    var cur = getComputedStyle(body).maxHeight;
+    if(!cur || cur === 'none'){
+      body.style.setProperty('max-height', BASE, 'important');
+    }
+  }
+  setInterval(check, 400);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(check,120); });
+  window.addEventListener('resize', function(){ setTimeout(check,150); });
+  window.addEventListener('orientationchange', function(){ setTimeout(check,250); });
 })();
 
 /* --- 5. 打开记账弹窗时，强制收起所有遮罩 --- */
@@ -4748,12 +4774,28 @@ function syncSheetForKeypad(){
     var h = Math.max(0, Math.round(innerHeight - top));
     body.style.paddingBottom = (h + 16) + 'px';
     add.classList.add('kp-open');
+    add.dataset.kpWasOpen = '1';
   }else{
+    /* 键盘未开：只清理"键盘专属"的样式，绝不动 max-height。
+       原实现在此无条件 body.style.maxHeight=''，导致弹窗刚打开
+       （键盘根本没开）时就把 CSS 的 max-height:min(92dvh,860px) 清掉，
+       1600px 内容全高溢出、被 align-items:flex-end 顶出屏幕上方，
+       心情区落到 top:-282，手指永远点不到 —— 即"安卓任何入口都点不动表情"。 */
     body.style.paddingBottom = '';
     add.classList.remove('kp-open');
-    compactModalForKeypad(false);
-    collapseLongSections(false);
-    setTimeout(function(){ try{ syncSheetForKeypad(); ensureMoodVisible(); }catch(e){} }, 80);
+    /* 仅当确实处于键盘压缩态（kp-open 曾被加上 / compact 标记存在）才还原，
+       且还原后重新写入 CSS 基准值，而不是清空 */
+    if(body.dataset.compact === '1' || add.dataset.kpWasOpen === '1'){
+      setTimeout(function(){
+        try{
+          compactModalForKeypad(false);
+          body.style.maxHeight = '';      /* 交给 CSS 重新生效 */
+          body.style.paddingBottom = '';
+          collapseLongSections(false);
+          delete add.dataset.kpWasOpen;
+        }catch(e){}
+      }, 260);
+    }
   }
 }
 /* 键盘开合后重算（keypadClose/openKeypad 内部不改布局，这里挂全局观察） */
@@ -4867,7 +4909,11 @@ function compactModalForKeypad(on){
     }else{
       if(body.dataset.compact!=='1'){ collapseLongSections(false); return; }
       delete body.dataset.compact;
-      body.style.maxHeight = body.dataset.origMaxH || '';
+      /* 还原为打开时的 CSS 基准值；origMaxH 为空则直接移除内联覆盖，
+         让 CSS 的 max-height:min(92dvh,860px) 重新生效。
+         绝不写成 '' 之后再不恢复 —— 那会让内容全高溢出、心情区被顶出屏幕。 */
+      var omh = body.dataset.origMaxH || '';
+      if(omh){ body.style.maxHeight = omh; } else { body.style.removeProperty('max-height'); }
       delete body.dataset.origMaxH;
       collapseLongSections(false);
     }
@@ -4926,7 +4972,9 @@ var _origOpenAdd2 = (typeof openAdd==='function') ? openAdd : null;
 if(_origOpenAdd2){
   openAdd=function(){
     var r=_origOpenAdd2.apply(this,arguments);
-    setTimeout(function(){ syncSheetForKeypad(); ensureMoodVisible(); }, 320);
+    /* 打开弹窗时不调 syncSheetForKeypad：键盘此刻必然是关的，
+       它会走进"还原"分支把 max-height 清掉。只做心情区可见性校正。 */
+    setTimeout(function(){ ensureMoodVisible(); }, 320);
     setTimeout(ensureMoodVisible, 700);
     setTimeout(ensureMoodVisible, 1200);
     return r;
@@ -4940,31 +4988,6 @@ if(_origOpenAdd2){
     .observe(kp,{attributes:true,attributeFilter:['class']});
 })();
 
-/* --- 9. 表情项触摸点验增强：rect 出屏时先自救，不吞事件 --- */
-(function hardenMoodTap(){
-  var box=document.getElementById('moodSelector');
-  if(!box) return;
-  function hit(target){
-    var item = target && target.closest ? target.closest('.mood-item') : null;
-    if(!item || !box.contains(item)) return;
-    var r=item.getBoundingClientRect();
-    /* 若该项当前被键盘压住，先把键盘收掉再选，保证视觉与状态一致 */
-    if(r.bottom > keypadVisualTop()){
-      keypadClose();
-      var bd=document.getElementById('addModalBody');
-      if(bd) bd.style.paddingBottom='';
-    }
-    var span=item.querySelector('span');
-    var emoji=(span?span.textContent:item.textContent||'').trim();
-    var label=(item.textContent||'').replace(emoji,'').trim() || emoji;
-    if(typeof pickMood==='function') pickMood(emoji,label,item);
-  }
-  box.addEventListener('click',function(e){ hit(e.target); }, true);
-  box.addEventListener('touchend',function(e){
-    var t=e.changedTouches && e.changedTouches[0];
-    if(t) hit(document.elementFromPoint(t.clientX,t.clientY));
-  }, true);
-})();
 /* ================= 补丁 v3 结束 ================= */
 
 
@@ -4982,7 +5005,17 @@ if(_origOpenAdd2){
    2) 原生 touch 兜底 + 命中诊断：任何一次点击失败都能在浮层里看到原因。
    ================================================ */
 
-window.APP_BUILD = '4.0.1';
+/* 表情点击的唯一入口：解析 emoji/label → pickMood，幂等，重复调用无副作用 */
+function moodItemActivate(item){
+  if(!item) return;
+  var box=document.getElementById('moodSelector');
+  if(!box || !box.contains(item)) return;
+  var span=item.querySelector('span');
+  var emoji=(span ? span.textContent : item.textContent || '').trim();
+  var label=(item.textContent || '').replace(emoji,'').trim() || emoji;
+  if(typeof pickMood==='function') pickMood(emoji,label,item);
+}
+window.APP_BUILD = '4.0.2';
 
 /* --- A. 原生 touch 兜底：完全绕开 inline onclick 与事件委托 --- */
 /* 直接在捕获阶段命中 .mood-item，双保险。重复触发无害（pickMood 幂等）。 */
@@ -4995,7 +5028,7 @@ window.APP_BUILD = '4.0.1';
     var span = item.querySelector('span');
     var emoji = (span ? span.textContent : item.textContent || '').trim();
     var label = (item.textContent || '').replace(emoji,'').trim();
-    if(typeof pickMood === 'function') pickMood(emoji, label, item);
+    if(typeof moodItemActivate === 'function') moodItemActivate(item);
     return true;
   }
   document.addEventListener('touchstart', function(e){
