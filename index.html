@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#101827">
-<title>简账</title>
+<title>简账 </title>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23315efb'/%3E%3Ctext x='32' y='43' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif'%3E简%3C/text%3E%3C/svg%3E">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -502,35 +502,16 @@ body.text-light:not(.mode-glass) .rank-card {
 .recording-btn.listening { background: var(--red); color: #fff; animation: pulse 1.5s infinite; }
 
 /* 情绪选择 */
-.mood-selector { display: flex; gap: 6px; flex-wrap: nowrap; padding: 5px 0;
-  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mood-selector { display: flex; gap: 6px; flex-wrap: nowrap; padding: 5px 0; position: relative; z-index: 20;
+  pointer-events: auto; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .mood-selector .mood-item { flex: 1 1 0; min-width: 0; padding: 8px 2px; font-size: 22px; }
 @media (max-width: 400px){ .mood-selector .mood-item { font-size: 20px; } }
-.mood-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 24px; cursor: pointer; padding: 8px 12px; background: #f5f7fb; border-radius: 12px; transition: transform .12s ease, background .12s ease, border-color .12s ease; border: 2px solid transparent; flex-shrink: 0;
-  min-height: 56px; justify-content: center;
-  touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
-.mood-item.selected { border-color: var(--accent); background: #eef2ff; transform: scale(1.04); }
-.mood-item:active { transform: scale(.94); }
-.mood-item span { font-size: 12px; color: #55617a; pointer-events: none; }
-
-
-/* 心情表情点击修复：保持可点击，同时允许弹窗正常纵向滚动 */
-#moodSelector {
-  position: relative;
-  z-index: 2;
-  pointer-events: auto;
-  touch-action: pan-y;
-}
-#moodSelector .mood-item {
-  position: relative;
-  z-index: 3;
-  pointer-events: auto;
-  touch-action: manipulation;
-  cursor: pointer;
-}
-#moodSelector .mood-item span {
-  pointer-events: none;
-}
+.mood-item { appearance: none; -webkit-appearance: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-size: 24px; line-height: 1.25; color: var(--ink); cursor: pointer; padding: 8px 12px; background: #f5f7fb; border-radius: 12px; transition: background .12s ease, border-color .12s ease; border: 2px solid transparent; flex-shrink: 0;
+  min-height: 56px; justify-content: center; position: relative; z-index: 21; pointer-events: auto;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mood-item.selected { border-color: var(--accent); background: #eef2ff; }
+.mood-item:active { background: #e8ecf5; }
+.mood-item span { font-size: 22px; color: inherit; pointer-events: none; }
 
 /* 抠门指数卡片 */
 .rank-card { background: linear-gradient(135deg, #fff, #f4f6fa); border-radius: 14px; padding: 15px; text-align: center; margin-bottom: 12px; border: 1px solid #eef1f8; }
@@ -1293,11 +1274,11 @@ body.theme-dark .sheet .ocr-box{background:#0f1726;border-color:#26314a}
    <div class="field">
      <label>心情（可选）</label>
      <div class="mood-selector" id="moodSelector">
-  <div class="mood-item selected" data-emoji="😐" data-label="刚需"><span>😐</span>刚需</div>
-  <div class="mood-item" data-emoji="🥰" data-label="开心"><span>🥰</span>开心</div>
-  <div class="mood-item" data-emoji="😭" data-label="冲动"><span>😭</span>冲动</div>
-  <div class="mood-item" data-emoji="😅" data-label="肉痛"><span>😅</span>肉痛</div>
-  <div class="mood-item" data-emoji="🤔" data-label="必要"><span>🤔</span>必要</div>
+  <button type="button" class="mood-item selected" data-emoji="😐" data-label="刚需" onclick="pickMood(this.dataset.emoji,this.dataset.label,this)"><span>😐</span>刚需</button>
+  <button type="button" class="mood-item" data-emoji="🥰" data-label="开心" onclick="pickMood(this.dataset.emoji,this.dataset.label,this)"><span>🥰</span>开心</button>
+  <button type="button" class="mood-item" data-emoji="😭" data-label="冲动" onclick="pickMood(this.dataset.emoji,this.dataset.label,this)"><span>😭</span>冲动</button>
+  <button type="button" class="mood-item" data-emoji="😅" data-label="肉痛" onclick="pickMood(this.dataset.emoji,this.dataset.label,this)"><span>😅</span>肉痛</button>
+  <button type="button" class="mood-item" data-emoji="🤔" data-label="必要" onclick="pickMood(this.dataset.emoji,this.dataset.label,this)"><span>🤔</span>必要</button>
 </div>
    </div>
 
@@ -4683,80 +4664,11 @@ function resetAddSheetScroll(){
   var body=document.getElementById('addModalBody');
   if(!body) return;
   body.scrollTop=0;
-  body.style.paddingBottom='';   /* 顺手清掉旧补丁留下的键盘留白 */
+  body.style.paddingBottom='';
   delete body.dataset.kpFrom; delete body.dataset.kpTo;
 }
 
-/* --- 3. 表情选择：唯一入口 --- */
-function moodItemActivate(item){
-  if(!item) return;
-  var box=document.getElementById('moodSelector');
-  if(!box || !box.contains(item)) return;
-  var emoji=item.dataset.emoji, label=item.dataset.label;
-  if(!emoji){
-    var span=item.querySelector('span');
-    emoji=(span ? span.textContent : item.textContent || '').trim();
-    label=(item.textContent || '').replace(emoji,'').trim() || emoji;
-  }
-  if(typeof pickMood==='function') pickMood(emoji,label,item);
-}
-
-(function bindMood(){
-  var box = document.getElementById('moodSelector');
-  if (!box || box.dataset.moodBound === '1') return;
-  box.dataset.moodBound = '1';
-
-  var startPoint = null;
-  var suppressClickUntil = 0;
-
-  function findItem(target){
-    if (!target || !target.closest) return null;
-    var item = target.closest('.mood-item');
-    return item && box.contains(item) ? item : null;
-  }
-
-  box.addEventListener('pointerdown', function(e){
-    var item = findItem(e.target);
-    if (!item) { startPoint = null; return; }
-    startPoint = {
-      item: item,
-      x: e.clientX,
-      y: e.clientY,
-      id: e.pointerId
-    };
-  }, {passive:true});
-
-  box.addEventListener('pointerup', function(e){
-    if (!startPoint || startPoint.id !== e.pointerId) return;
-    var dx = Math.abs(e.clientX - startPoint.x);
-    var dy = Math.abs(e.clientY - startPoint.y);
-    var item = findItem(e.target) || startPoint.item;
-    var valid = dx <= 12 && dy <= 12 && item && box.contains(item);
-    startPoint = null;
-
-    if (valid) {
-      moodItemActivate(item);
-      /* 阻止同一次触摸随后生成 click 时重复触发 */
-      suppressClickUntil = Date.now() + 500;
-    }
-  }, {passive:true});
-
-  box.addEventListener('pointercancel', function(){
-    startPoint = null;
-  }, {passive:true});
-
-  /* 键盘、辅助技术或没有 Pointer Events 的场景仍可使用 click */
-  box.addEventListener('click', function(e){
-    if (Date.now() < suppressClickUntil) {
-      e.preventDefault();
-      e.stopPropagation();
-      return;
-    }
-    var item = findItem(e.target);
-    if (item) moodItemActivate(item);
-  });
-})();
-
+/* 表情选择使用原生 button + 直接 onclick，不依赖 Pointer Events、事件委托或触摸坐标 */
 /* --- 3.5 键盘弹出时，把表情区挪到键盘上方（只滚一次，无动画） ---
    键盘弹层盖住屏幕下半屏，表情区若刚好在那一段，手指点到的其实是键盘底板，
    松开只会把键盘收掉 —— 表现为"点一下没反应，要点第二下"。
@@ -4815,7 +4727,7 @@ function restoreAfterKeypad(){
   }
 })();
 
-window.APP_BUILD='5.1';
+window.APP_BUILD='5.2';
 
 /* --- 4. 页面回到前台：清一次残层（iOS 切 App 回来常留残层） --- */
 document.addEventListener('visibilitychange', function(){
