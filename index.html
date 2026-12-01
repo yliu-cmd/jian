@@ -1706,14 +1706,21 @@ function renderQuickSettings() {
     walk(tree, '');
   });
 
-  el.innerHTML = quickItems.map((q, i) => `
+  let html = quickItems.map((q, i) => `
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
       <select style="flex:1;padding:8px;border-radius:8px;border:1px solid #e7eaf0;background:#fafbfc;color:var(--ink);" onchange="updateQuickItem(${i}, this.value)">
         ${allOptions.map(o => `<option value="${o.type}||${o.path}" ${(o.type===q.type && o.path===q.path)?'selected':''}>${o.icon} ${o.label}</option>`).join('')}
       </select>
-      <button class="secondary" style="padding:8px 12px;min-width:auto;" onclick="removeQuickItem(${i})">删除</button>
+      <button class="secondary" style="padding:8px 12px;min-width:auto;color:#c24d55;" onclick="removeQuickItem(${i})">删除</button>
     </div>
-  `).join('') + `<button class="secondary" style="width:100%;margin-top:6px;" onclick="addQuickItem()">+ 添加快捷按钮</button>`;
+  `).join('');
+  
+  html += `<div style="display:flex;gap:8px;margin-top:12px;">
+    <button class="secondary" style="flex:1;" onclick="addQuickItem()">+ 添加按钮</button>
+    <button class="secondary" style="flex:1;" onclick="resetQuickItems()">恢复默认</button>
+  </div>`;
+  
+  el.innerHTML = html;
 }
 function addQuickItem() {
   if (quickItems.length >= 4) { toast('最多 4 个'); return; }
@@ -1727,7 +1734,19 @@ function updateQuickItem(i, val) {
 }
 function removeQuickItem(i) {
   if (quickItems.length <= 1) { toast('至少保留一个'); return; }
-  quickItems.splice(i, 1); saveQuick(); renderQuickSettings();
+  if (confirm('确定要删除这个快捷按钮吗？')) {
+    quickItems.splice(i, 1); saveQuick(); renderQuickSettings(); toast('已删除');
+  }
+}
+function resetQuickItems() {
+  if (!confirm('确定恢复为默认的四个快捷按钮吗？')) return;
+  quickItems = [
+    { type:'支出', path:'餐饮/午餐', icon:'🍜', label:'午餐' },
+    { type:'支出', path:'购物', icon:'🛍️', label:'购物' },
+    { type:'支出', path:'交通', icon:'🚇', label:'交通' },
+    { type:'收入', path:'工资', icon:'💼', label:'工资' }
+  ];
+  saveQuick(); renderQuickSettings(); toast('已恢复默认');
 }
 
 let calcMode = false;
